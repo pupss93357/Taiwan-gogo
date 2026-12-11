@@ -1,858 +1,1150 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>海邊走走 🏖️ 恆春三天兩夜放鬆之旅</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        sand: '#FDFBF7',
-                        ocean: '#4A90E2',
-                        sunset: '#F5A623',
-                        stone: '#4A4A4A',
-                        danger: '#D0021B',
-                        success: '#7ED321'
-                    },
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 沖繩聖誕 4天3夜母女自由行小工具</title>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --red-light: #fef2f2;
+      --blue: #0369a1;
+      --blue-light: #f0f9ff;
+      --gold: #b45309;
+      --gold-light: #fffbeb;
+      --green: #15803d;
+      --green-light: #f0fdf4;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 55%, var(--blue) 100%);
+      color: #fff;
+      padding: 18px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
+    header p { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    <style>
-        /* Chart Container Requirements */
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 400px;
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
-        }
-        
-        /* Timeline styling without SVG */
-        .timeline-item::before {
-            content: '📍';
-            position: absolute;
-            left: -13px;
-            top: 0;
-            background-color: white;
-            border-radius: 50%;
-            font-size: 1.2rem;
-            line-height: 1;
-        }
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
 
-        body {
-            background-color: #FDFBF7; /* sand */
-            color: #4A4A4A; /* stone */
-        }
-    </style>
+    /* Sub-tabs for Days */
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 66px;
+      background: var(--bg);
+      padding: 6px 0;
+      z-index: 40;
+    }
+    .day-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .day-pill span { display: block; font-size: 0.68rem; font-weight: 500; margin-top: 1px; }
+    .day-pill.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+    }
+
+    /* Itinerary Card */
+    .stop-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .stop-card.done {
+      opacity: 0.62;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .stop-card.done .stop-title { text-decoration: line-through; color: var(--muted); }
+    .stop-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .time-badge {
+      background: var(--red-light);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+    }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+    .tag.booked { background: var(--green-light); color: var(--green); }
+    .tag.tax { background: var(--gold-light); color: var(--gold); }
+    .stop-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .stop-check {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stop-desc { font-size: 0.85rem; color: #334155; margin-bottom: 8px; }
+    .stop-note {
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border-left: 3px solid var(--blue);
+      padding: 6px 9px;
+      border-radius: 0 8px 8px 0;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+    .stop-note.tax-note {
+      background: var(--gold-light);
+      border-left-color: var(--gold);
+      color: #78350f;
+    }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-map {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-light);
+      border: 1px solid #bae6fd;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* Transit Connector */
+    .transit {
+      display: flex;
+      align-items: center;
+      padding: 7px 0 7px 18px;
+      position: relative;
+    }
+    .transit::before {
+      content: "";
+      position: absolute;
+      left: 26px;
+      top: 0;
+      bottom: 0;
+      border-left: 2px dashed #94a3b8;
+    }
+    .transit-pill {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(90deg, #eff6ff, #fef2f2);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .transit-pill b { color: var(--red); }
+
+    /* Section & Cards */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title:first-child { margin-top: 2px; }
+    .info-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .voucher-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .voucher-title { font-weight: 800; font-size: 0.92rem; color: var(--text); }
+    .voucher-meta { font-size: 0.8rem; color: #475569; margin-top: 3px; }
+    .code-box {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+    .btn-copy {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-copy.copied { background: var(--green); }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--red); flex-shrink: 0; }
+    .check-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+    /* Tax Steps */
+    .step-badge {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    /* Converter & Budget */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .input-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .summary-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .summary-banner div span { display: block; font-size: 0.72rem; opacity: 0.8; }
+    .summary-banner div strong { font-size: 1.1rem; color: #fde047; }
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.84rem;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 8px;
+      cursor: pointer;
+    }
+
+    /* Finger Cards */
+    .jp-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .jp-card-tag { font-size: 0.72rem; font-weight: 800; color: var(--red); margin-bottom: 3px; }
+    .jp-card-zh { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .jp-card-ja { font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .jp-hint { font-size: 0.72rem; color: var(--blue); margin-top: 5px; font-weight: 700; }
+
+    /* Fullscreen Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.95);
+      z-index: 100;
+      color: #fff;
+      padding: 24px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .modal.open { display: flex; }
+    .modal-zh { font-size: 1rem; color: #cbd5e1; margin-bottom: 16px; }
+    .modal-ja { font-size: 1.65rem; font-weight: 900; line-height: 1.5; color: #fef08a; margin-bottom: 28px; }
+    .modal-close {
+      background: #fff;
+      color: #0f172a;
+      border: none;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 50;
+      padding: 5px 2px env(safe-area-inset-bottom, 6px);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.1rem; }
+    .nav-btn.active { color: var(--red); }
+  </style>
 </head>
-<body class="font-sans antialiased leading-relaxed">
+<body>
 
-    <!-- Navigation -->
-    <nav class="fixed w-full bg-white/90 backdrop-blur-md shadow-sm z-50 top-0">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex-shrink-0 flex items-center font-bold text-xl text-ocean">
-                    🏖️ 海邊走走 Trip
-                </div>
-                <div class="hidden sm:flex space-x-6 text-sm font-medium text-stone">
-                    <a href="#overview" class="hover:text-ocean transition">總覽與預算</a>
-                    <a href="#packing" class="hover:text-ocean transition">行前打包</a>
-                    <a href="#accommodation" class="hover:text-ocean transition">交通住宿</a>
-                    <a href="#timeline" class="hover:text-ocean transition">每日行程</a>
-                    <a href="#aquarium" class="hover:text-ocean transition">海生館攻略</a>
-                    <a href="#food" class="hover:text-ocean transition">美食地圖</a>
-                    <a href="#crisis" class="text-danger font-bold hover:text-red-700 transition">⚠️ 危機處理</a>
-                </div>
-                <!-- Mobile Menu Button (Unicode icon) -->
-                <div class="sm:hidden text-2xl cursor-pointer" id="mobile-menu-btn">☰</div>
-            </div>
+<div id="toast" class="toast">已複製</div>
+
+<header>
+  <h1>🎄 2026 沖繩聖誕 4天3夜母女自由行</h1>
+  <p>12/23(三) – 12/26(六) ｜ 華航早去午回 ｜ Hotel Resol Trinity Naha</p>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: ITINERARY -->
+  <section id="tab-itinerary" class="tab-panel active">
+    <div class="day-pills">
+      <button class="day-pill active" onclick="switchDay(1, this)">Day 1<span>12/23(三)</span></button>
+      <button class="day-pill" onclick="switchDay(2, this)">Day 2<span>12/24(四)</span></button>
+      <button class="day-pill" onclick="switchDay(3, this)">Day 3<span>12/25(五)</span></button>
+      <button class="day-pill" onclick="switchDay(4, this)">Day 4<span>12/26(六)</span></button>
+    </div>
+
+    <!-- DAY 1 -->
+    <div id="day-1" class="day-content">
+      <div class="stop-card" id="card-d1-1">
+        <div class="stop-top"><span class="time-badge">10:50 – 12:15</span><span class="tag">抵達・全熟熱食</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-1', this)">抵達那霸機場 ➔ 國際線 4 樓吃豬肉蛋飯糰</div>
+        <div class="stop-desc">通關領行李後搭電梯上國際線 4 樓美食街，買熱騰騰豬肉蛋飯糰墊胃（全熟選項：炸蝦、苦瓜天婦羅、原味）。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=那霸機場國際線航廈">📍 Google Maps</a>
         </div>
-        <!-- Mobile Menu (Hidden by default) -->
-        <div id="mobile-menu" class="hidden sm:hidden bg-white border-t border-gray-100 pb-4 px-4 space-y-3 shadow-lg absolute w-full z-40">
-            <a href="#overview" class="block pt-3 text-stone font-medium">總覽與預算</a>
-            <a href="#packing" class="block text-stone font-medium">行前打包</a>
-            <a href="#accommodation" class="block text-stone font-medium">交通住宿</a>
-            <a href="#timeline" class="block text-stone font-medium">每日行程</a>
-            <a href="#aquarium" class="block text-stone font-medium">海生館攻略</a>
-            <a href="#food" class="block text-stone font-medium">美食地圖</a>
-            <a href="#crisis" class="block text-danger font-bold">⚠️ 危機處理</a>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚝 單軌電車（使用1日券）｜<b>約 11 分鐘</b>（5站至旭橋站＋步行 4 分鐘）</div></div>
+
+      <div class="stop-card" id="card-d1-2">
+        <div class="stop-top"><span class="time-badge">12:30 – 13:15</span><span class="tag booked">連住 3 晚</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-2', this)">Hotel Resol Trinity Naha 寄放行李</div>
+        <div class="stop-desc">各自掃描手機單軌 1 日券 QR Code 進站，抵達旭橋站後步行 3–5 分鐘至飯店寄放行李、稍作整裝。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Hotel+Resol+Trinity+Naha">📍 Google Maps</a>
         </div>
-    </nav>
+      </div>
 
-    <!-- Hero Section -->
-    <header class="pt-24 pb-12 bg-gradient-to-b from-[#e0f2fe] to-sand">
-        <div class="max-w-5xl mx-auto px-4 text-center">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-stone mb-4">恆春放鬆放空行 🌊</h1>
-            <p class="text-lg text-gray-600 mb-6">出發日期：2026/05/01 - 05/03 ｜ 成員：2位大人</p>
-            <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm text-sm border border-gray-200">
-                <span>🚗 雲林出發</span> ➡️ <span>🏨 海邊走走旅居</span>
-            </div>
+      <div class="transit"><div class="transit-pill">🚝 單軌直達首里站 <b>約 27 分鐘</b> ➔ 出站步行 <b>約 6 分鐘（400公尺）</b></div></div>
+
+      <div class="stop-card" id="card-d1-3">
+        <div class="stop-top"><span class="time-badge">14:00 – 14:40</span><span class="tag booked">FunPASS 兌換</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-3', this)">首里達摩寺（西來院）兌換口金包御守</div>
+        <div class="stop-desc">首里站出站步行 6 分鐘即達，完全不用搭計程車！開啟 Okinawa FunPASS App 掃碼兌換「開金運達摩口金包御守」並參拜。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=首里達磨寺+西来院">📍 Google Maps</a>
         </div>
-    </header>
-
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
-
-        <!-- Section 1: Overview & Stats -->
-        <section id="overview" class="scroll-mt-20">
-            <h2 class="text-2xl font-bold border-b-2 border-ocean pb-2 mb-6 inline-block">行前總覽與預算估計</h2>
-            <p class="mb-6 text-gray-700 leading-relaxed">
-                本次旅程主打「動靜皆宜、步調悠閒」。自行開車提供最大的彈性，方便在沿途停靠休息，且前往沙灘車地點或海生館等較分散的景點時更為便利。以下為這趟旅程的預估花費。
-            </p>
-            
-            <!-- 預估花費區塊 -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <h3 class="text-xl font-bold text-stone mb-4 border-b pb-2">💰 預估總花費 (2位大人)</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div>
-                        <ul class="space-y-3 text-gray-700">
-                            <li class="flex justify-between items-center bg-gray-50 p-2 rounded">
-                                <span>🏨 住宿費用 (兩晚)</span>
-                                <span class="font-bold">$8,400</span>
-                            </li>
-                            <li class="text-xs text-gray-500 text-right -mt-2 mb-2">已付 $4,200 / <span class="text-danger font-bold">尾款 $4,200 (現場付)</span></li>
-                            
-                            <li class="flex justify-between items-center bg-gray-50 p-2 rounded">
-                                <span>🚗 交通費用 (油錢+過路費)</span>
-                                <span class="font-bold">~$1,500</span>
-                            </li>
-                            <li class="text-xs text-gray-500 text-right -mt-2 mb-2">預估里程 450km，油資約 $1,200 + 國道過路費約 $300</li>
-                            
-                            <li class="flex justify-between items-center bg-gray-50 p-2 rounded">
-                                <span>🍽️ 餐飲費用 (3天2夜)</span>
-                                <span class="font-bold">~$4,000</span>
-                            </li>
-                            <li class="text-xs text-gray-500 text-right -mt-2 mb-2">依預算：正餐 $200-500/人，小吃 $100-200/人</li>
-                            
-                            <li class="flex justify-between items-center bg-gray-50 p-2 rounded">
-                                <span>🎟️ 門票與活動</span>
-                                <span class="font-bold">~$2,400</span>
-                            </li>
-                            <li class="text-xs text-gray-500 text-right -mt-2 mb-2">海生館 $450x2 + 鹿野仙競沙灘車 $1,500/台(兩人共乘)</li>
-                        </ul>
-                        <div class="mt-4 pt-3 border-t border-gray-200 flex justify-between items-center text-lg">
-                            <span class="font-bold text-ocean">總計預估</span>
-                            <span class="font-bold text-danger">~$16,300</span>
-                        </div>
-                        <div class="text-sm text-red-500 text-right mt-1 font-bold">註：扣除已付住宿，這趟旅程您大約需準備 ~$12,100 的現金/信用卡預算。</div>
-                    </div>
-                    <!-- Chart container for budget -->
-                    <div class="chart-container">
-                        <canvas id="budgetChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 1.2: Packing List -->
-        <section id="packing" class="scroll-mt-20">
-            <div class="flex justify-between items-end border-b-2 border-ocean pb-2 mb-6">
-                <h2 class="text-2xl font-bold inline-block">🎒 行前打包清單</h2>
-            </div>
-            <p class="mb-6 text-gray-700 leading-relaxed">
-                點擊項目即可打勾確認！已特別為您規劃了**沙灘車專用衣物**以及**隨興玩水裝備**，出發前一晚別忘了再次確認。
-            </p>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                
-                <!-- Category 1: 重要與電子 -->
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 class="font-bold text-stone mb-3 flex items-center gap-2"><span class="text-xl">📁</span> 重要證件與電子</h3>
-                    <div class="space-y-2 text-sm text-gray-700">
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">身分證、健保卡 (住宿登記與備用)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">汽車駕照 (開車必備)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">足夠的現金 (民宿尾款 $4200 + 沙灘車 $1500)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">手機充電線 & 行動電源</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">車用充電器 / 手機車架</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Category 2: 海灘與防曬 -->
-                <div class="bg-blue-50 p-5 rounded-xl shadow-sm border border-blue-100">
-                    <h3 class="font-bold text-ocean mb-3 flex items-center gap-2"><span class="text-xl">🏖️</span> 玩水與防曬裝備</h3>
-                    <div class="space-y-2 text-sm text-gray-700">
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition font-bold text-danger">太陽眼鏡 (開車與沙灘車防沙必備！)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">防曬乳 (強烈建議海洋友善款式)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">泳衣 / 泳褲 (隨時準備下海)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">海灘拖鞋 / 涼鞋</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">防水塑膠袋 2-3 個 (裝濕衣物與沙灘車髒衣服)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Category 3: 衣物與盥洗 -->
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 class="font-bold text-stone mb-3 flex items-center gap-2"><span class="text-xl">👕</span> 衣物與盥洗用品</h3>
-                    <div class="space-y-2 text-sm text-gray-700">
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">日常換洗衣物 x 3套 + 睡衣</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition font-bold text-sunset">不怕髒的衣褲 x 1套 (玩沙灘車專用)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">薄外套 (海生館內冷氣與晚上防風)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">牙刷、牙膏 (環保趨勢，建議自備)</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">卸妝品、保養品、隱形眼鏡與藥水</span>
-                        </label>
-                        <label class="flex items-start gap-2 cursor-pointer group">
-                            <input type="checkbox" class="mt-1 peer w-4 h-4 text-ocean rounded focus:ring-ocean accent-ocean">
-                            <span class="peer-checked:line-through peer-checked:text-gray-400 transition">常備藥物 (腸胃藥、止痛藥、蘆薈曬後鎮定)</span>
-                        </label>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Section 1.5: Accommodation & Transportation Info -->
-        <section id="accommodation" class="scroll-mt-20">
-            <h2 class="text-2xl font-bold border-b-2 border-ocean pb-2 mb-6 inline-block">🏠 住宿與周邊交通資訊</h2>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- 住宿卡片 -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden h-full flex flex-col">
-                    <div class="absolute top-0 right-0 bg-ocean text-white px-3 py-1 rounded-bl-lg font-bold text-sm">已預訂</div>
-                    <h3 class="text-xl font-bold text-stone mb-2">海邊走走旅居 (萬里桐)</h3>
-                    <p class="text-gray-600 text-sm mb-4">位於萬里桐海岸旁，風景優美，老闆非常熱情，並提供許多在地私房名單。</p>
-                    
-                    <ul class="space-y-3 text-sm text-gray-700 mb-6 flex-grow">
-                        <li class="flex items-start gap-2">
-                            <span class="text-lg leading-none">📍</span> 
-                            <span>屏東縣恆春鎮萬里路 (萬里桐)</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-lg leading-none">⏰</span> 
-                            <span><strong>入住 (Check-in)：</strong> 下午 16:00 後<br>
-                            <strong>退房 (Check-out)：</strong> 中午 12:00 前</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-lg leading-none">🅿️</span> 
-                            <span><strong>停車資訊：</strong> 抵達前可先致電老闆確認專屬停車位或建議臨停區。</span>
-                        </li>
-                    </ul>
-                    
-                    <a href="https://www.google.com/maps/search/?api=1&query=恆春萬里桐海邊走走旅居" target="_blank" class="block text-center w-full bg-blue-50 text-ocean border border-blue-200 px-4 py-2 rounded-lg hover:bg-ocean hover:text-white transition font-bold mt-auto">
-                        🔗 點此開啟 Google 導航前往民宿
-                    </a>
-                </div>
-
-                <!-- 周邊景點距離卡片 -->
-                <div class="bg-sand border border-orange-200 p-6 rounded-xl shadow-sm h-full">
-                    <h3 class="text-lg font-bold text-stone mb-4 border-b border-orange-200 pb-2">🚗 以民宿為中心的車程估算</h3>
-                    <p class="text-sm text-gray-600 mb-4">萬里桐位於恆春半島西側，前往主要景點的預估開車時間如下，方便駕駛隨時對相對距離與位置有概念：</p>
-                    
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center bg-white p-3 rounded border border-gray-100 hover:shadow-sm transition">
-                            <span class="font-bold text-stone">🐟 屏東海生館</span>
-                            <span class="text-ocean font-bold bg-blue-50 px-2 py-1 rounded text-sm">約 8-10 分鐘</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-white p-3 rounded border border-gray-100 hover:shadow-sm transition">
-                            <span class="font-bold text-stone">🍜 恆春鎮中心 (覓食)</span>
-                            <span class="text-ocean font-bold bg-blue-50 px-2 py-1 rounded text-sm">約 12-15 分鐘</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-white p-3 rounded border border-gray-100 hover:shadow-sm transition">
-                            <span class="font-bold text-stone">🦀 後壁湖 / 星砂灣</span>
-                            <span class="text-ocean font-bold bg-blue-50 px-2 py-1 rounded text-sm">約 15-20 分鐘</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-white p-3 rounded border border-gray-100 hover:shadow-sm transition">
-                            <span class="font-bold text-stone">🏎️ 鹿野仙競沙灘車</span>
-                            <span class="text-ocean font-bold bg-blue-50 px-2 py-1 rounded text-sm">約 15-20 分鐘</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-white p-3 rounded border border-gray-100 hover:shadow-sm transition">
-                            <span class="font-bold text-stone">🌭 墾丁大街夜市</span>
-                            <span class="text-ocean font-bold bg-blue-50 px-2 py-1 rounded text-sm">約 20-25 分鐘</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 新增：民宿周邊散步景點 -->
-            <div class="mt-6 bg-blue-50 border border-blue-100 p-6 rounded-xl shadow-sm">
-                <h3 class="text-lg font-bold text-ocean mb-4 border-b border-blue-200 pb-2">🚶‍♂️ 萬里桐周邊散步/極短車程景點</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                        <h4 class="font-bold text-stone mb-1">🌊 萬里桐海灘</h4>
-                        <p class="text-xs text-gray-600 mb-2">步行 1-2 分鐘</p>
-                        <p class="text-sm text-gray-700">就在民宿正前方！有豐富的潮間帶可以看海星、寄居蟹，也是超級絕美的看夕陽秘境。</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                        <h4 class="font-bold text-stone mb-1">⛵ 山海漁港</h4>
-                        <p class="text-xs text-gray-600 mb-2">開車 3 分鐘</p>
-                        <p class="text-sm text-gray-700">電影《海角七號》阿嘉看海的地方。非常寧靜、幾乎沒有觀光客的純樸隱藏版小漁村。</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                        <h4 class="font-bold text-stone mb-1">🚢 紅柴坑漁港</h4>
-                        <p class="text-xs text-gray-600 mb-2">開車 5 分鐘</p>
-                        <p class="text-sm text-gray-700">可在此搭乘「小海豚半潛艇」免下水就能看海底珊瑚礁。老闆推薦的漁文海產也在這。</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                        <h4 class="font-bold text-stone mb-1">🌅 關山觀景台</h4>
-                        <p class="text-xs text-gray-600 mb-2">開車 10 分鐘</p>
-                        <p class="text-sm text-gray-700">曾被CNN評選為世界百大絕美落日！若不想在海邊，可以選擇來此居高臨下欣賞日落。</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 2: Daily Itinerary Timeline -->
-        <section id="timeline" class="scroll-mt-20">
-            <h2 class="text-2xl font-bold border-b-2 border-ocean pb-2 mb-8 inline-block">漫遊時間軸</h2>
-            
-            <!-- Day 1 -->
-            <div class="mb-12">
-                <h3 class="text-xl font-bold text-ocean bg-blue-50 py-2 px-4 rounded-lg inline-block mb-6">Day 1：5/1 (五) 啟程與海洋巡禮</h3>
-                <div class="border-l-2 border-ocean/30 pl-6 ml-2 space-y-8 relative">
-                    
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">08:00</span>
-                        <h4 class="text-lg font-bold mt-2">出發：雲林 7-11 快來門市</h4>
-                        <p class="text-gray-600 text-sm mt-1">🚗 自駕前往屏東。預計行車時間 2.5 小時，請準備好車上音樂！</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=雲林縣7-11快來門市" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-sunset bg-orange-100 px-2 py-1 rounded">09:30 (停留 30min)</span>
-                        <h4 class="text-lg font-bold mt-2">中途休息：國道3號 關廟服務區</h4>
-                        <p class="text-gray-600 text-sm mt-1">💡 駕駛休息點。從雲林出發到這邊約一個半小時，在此下車上廁所、活動筋骨，補充水分後再繼續南下。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：服務區內設有廣大免費停車場。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=國道3號關廟服務區" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">12:00 (停留 1hr)</span>
-                        <h4 class="text-lg font-bold mt-2">午餐：在地推薦小吃</h4>
-                        <p class="text-gray-600 text-sm mt-1">進入海生館前，先到鎮上享用老闆心中的Top 1麵店「秋香麵店」，或是去吃「鴨香飯」（老闆推：鴨肉飯+荷包蛋，便宜大碗），快速吃飽好上路。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：<a href="https://www.google.com/maps/search/?api=1&query=恆春鎮公有停車場" target="_blank" class="text-ocean hover:underline">恆春鎮公有停車場</a>，再步行前往即可。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">13:30 (停留 2.5hr)</span>
-                        <h4 class="text-lg font-bold mt-2">靜態活動：國立海洋生物博物館</h4>
-                        <p class="text-gray-600 text-sm mt-1">🐟 避開正中午烈日，在室內舒適觀賞海洋生態。建議必看小白鯨與海底隧道。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：<a href="https://www.google.com/maps/search/?api=1&query=屏東海生館停車場" target="_blank" class="text-ocean hover:underline">海生館園區專屬付費停車場</a>（車位充足）。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=屏東海生館" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">16:30</span>
-                        <h4 class="text-lg font-bold mt-2">Check-in：海邊走走旅居</h4>
-                        <p class="text-gray-600 text-sm mt-1">🏨 抵達民宿，卸下行李，稍作休息換裝。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：請於抵達前先向民宿確認專屬停車位，或依民宿指示停放周邊白線區域。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=恆春海邊走走旅居" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">18:00</span>
-                        <h4 class="text-lg font-bold mt-2">晚餐：墾丁大街夜市 或 鎮上小吃 🌭</h4>
-                        <p class="text-gray-600 text-sm mt-1">週五晚上非常適合到「墾丁大街夜市」感受南國熱鬧氣氛，小吃隨意吃喝。若不想去人擠人，推薦回恆春鎮上吃老闆名單中的老字號「鄉村冬粉鴨」或「古城擔仔麵」。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：若去墾丁大街，建議停<a href="https://www.google.com/maps/search/?api=1&query=墾丁大灣遊憩區停車場" target="_blank" class="text-ocean hover:underline">大灣遊憩區停車場</a>。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=墾丁大街" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 2 -->
-            <div class="mb-12">
-                <h3 class="text-xl font-bold text-ocean bg-blue-50 py-2 px-4 rounded-lg inline-block mb-6">Day 2：5/2 (六) 越野刺激與自然探索</h3>
-                <div class="border-l-2 border-ocean/30 pl-6 ml-2 space-y-8 relative">
-                    
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">07:15</span>
-                        <h4 class="text-lg font-bold mt-2">早起出發準備</h4>
-                        <p class="text-gray-600 text-sm mt-1">因為預約了早上的活動，今天需稍微早起。換上不怕髒的衣物，帶上太陽眼鏡，準備出發！</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-sunset bg-orange-100 px-2 py-1 rounded animate-pulse">08:00 (活動 60min)</span>
-                        <h4 class="text-lg font-bold mt-2">重點活動：鹿野仙競沙灘車 🏎️</h4>
-                        <div class="bg-orange-50 border border-orange-200 p-3 rounded mt-2 text-sm text-gray-800">
-                            <strong>🎯 已預約確認！</strong> 早上 8:00 報到。此時陽光溫和不刺眼，是玩沙灘車的絕佳時機！兩人共乘一台車 ($1,500)，盡情享受 60 分鐘的越野快感與專業教練拍照。
-                        </div>
-                        <p class="text-xs text-gray-500 mt-2 font-bold">🅿️ 停車建議：請直接導航至報到處，有提供專屬腹地停車。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=鹿野仙競沙灘車" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">09:30</span>
-                        <h4 class="text-lg font-bold mt-2">盥洗與稍微休息</h4>
-                        <p class="text-gray-600 text-sm mt-1">玩完沙灘車後，先驅車回民宿稍微沖洗身上的沙子換個衣服。可吃點民宿準備的簡單早餐或到附近買杯咖啡墊墊胃。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">11:30 (用餐 1.5hr)</span>
-                        <h4 class="text-lg font-bold mt-2">午餐：漁文海產店 🦀</h4>
-                        <p class="text-gray-600 text-sm mt-1">🎯 <strong>提早至 11:30 用餐避開人潮。</strong> 捨棄觀光客眾多的後壁湖，直奔位於紅柴坑的「漁文海產店」（離民宿超近）。海鮮價格合理，兩個人也非常好點菜，老闆真心推薦！</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：餐廳附設停車位或<a href="https://www.google.com/maps/search/?api=1&query=紅柴坑漁港" target="_blank" class="text-ocean hover:underline">紅柴坑漁港</a>周邊臨停。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=恆春漁文海產店" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">13:30 (停留 1hr)</span>
-                        <h4 class="text-lg font-bold mt-2">餐後散步：星砂灣</h4>
-                        <p class="text-gray-600 text-sm mt-1">🚶‍♂️ 吃飽喝足後，去星砂灣拍拍照、走走燈塔旁的小徑，享受自然海景幫助消化。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：<a href="https://www.google.com/maps/search/?api=1&query=後壁湖遊艇碼頭停車場" target="_blank" class="text-ocean hover:underline">後壁湖遊艇碼頭周邊免費停車場</a>，再步行前往星砂灣。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">15:00 (停留 1.5hr)</span>
-                        <h4 class="text-lg font-bold mt-2">午後避暑：咖啡廳或民宿放空</h4>
-                        <p class="text-gray-600 text-sm mt-1">💡 午後氣溫極高，且早上已消耗體力。建議回民宿睡個午覺，或去「肥春閣」喝杯飲料吹冷氣。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">16:30</span>
-                        <h4 class="text-lg font-bold mt-2">夕陽秘境：萬里桐看海</h4>
-                        <p class="text-gray-600 text-sm mt-1">既然早上已經把沙灘車玩掉了，下午最適合直接從民宿步行 1 分鐘到萬里桐海灘，坐在潮間帶旁欣賞絕美的屏東夕陽。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">18:00</span>
-                        <h4 class="text-lg font-bold mt-2">晚餐：北門家常菜 🥘</h4>
-                        <p class="text-gray-600 text-sm mt-1">今晚鎖定老闆私藏的「北門家常菜」，這間是在地人激推的好店！沒有菜單標價，依人數給量，必點超級下飯的【恆春最好吃豬腳】！</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：餐廳周邊路邊白線可臨停，或停放北門周邊停車場。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=恆春北門家常菜" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 3 -->
-            <div class="mb-12">
-                <h3 class="text-xl font-bold text-ocean bg-blue-50 py-2 px-4 rounded-lg inline-block mb-6">Day 3：5/3 (日) 賦歸與藝文散策</h3>
-                <div class="border-l-2 border-ocean/30 pl-6 ml-2 space-y-8 relative">
-                    
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">12:00</span>
-                        <h4 class="text-lg font-bold mt-2">Check-out：離開民宿</h4>
-                        <p class="text-gray-600 text-sm mt-1">早上可悠閒整理行李，或在附近買杯咖啡再出發。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">12:15 (停留 1hr)</span>
-                        <h4 class="text-lg font-bold mt-2">午餐：悠閒簡餐與消暑甜點</h4>
-                        <p class="text-gray-600 text-sm mt-1">退房後推薦到「快樂鳥」享受好吃的海鮮披薩與漂亮裝潢 <span class="bg-red-100 text-red-600 px-1 rounded text-xs font-bold">🎁 報海邊走走有招待</span>，或是到「一杯咖啡」品嚐美味的家常菜簡餐。飯後別忘了來碗「柯記綠豆饌」。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：快樂鳥周邊白線好臨停；一杯咖啡附近需找路邊停車格。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-sunset bg-orange-100 px-2 py-1 rounded">13:30</span>
-                        <h4 class="text-lg font-bold mt-2">驅車北上：前往高雄</h4>
-                        <p class="text-gray-600 text-sm mt-1">🚗 預計車程約 1.5 - 2 小時。</p>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">15:15 (停留 1.5hr)</span>
-                        <h4 class="text-lg font-bold mt-2">順遊景點一：SKM Park 高雄草衙 (原草衙道)</h4>
-                        <p class="text-gray-600 text-sm mt-1">🛍️ 抵達高雄的第一站！有眾多品牌 Outlet 可以逛街，也有戶外遊樂設施可以拍照，是個下車活動、吹冷氣的好地方。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：<a href="https://www.google.com/maps/search/?api=1&query=SKM+Park+Outlets地下停車場" target="_blank" class="text-ocean hover:underline">園區附設廣大地下停車場</a>（車位多，消費可折抵停車費）。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=SKMPark高雄草衙" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">17:00 (停留 1.5hr)</span>
-                        <h4 class="text-lg font-bold mt-2">順遊景點二：高雄駁二藝術特區</h4>
-                        <p class="text-gray-600 text-sm mt-1">🎨 傍晚時分陽光變得柔和，最適合在駁二走走路、看展覽、吹海風，作為旅程結束前的美好句點。</p>
-                        <p class="text-xs text-gray-500 mt-1">🅿️ 停車建議：<a href="https://www.google.com/maps/search/?api=1&query=駁二大義倉庫停車場" target="_blank" class="text-ocean hover:underline">大義倉庫群或蓬萊倉庫付費停車場</a>，假日車位較滿可能需排隊稍候。</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=高雄駁二藝術特區" target="_blank" class="text-ocean text-sm mt-2 inline-block hover:underline">🔗 開啟 Google Maps</a>
-                    </div>
-
-                    <div class="timeline-item relative">
-                        <span class="text-sm font-bold text-ocean bg-blue-100 px-2 py-1 rounded">18:30</span>
-                        <h4 class="text-lg font-bold mt-2">返回雲林</h4>
-                        <p class="text-gray-600 text-sm mt-1">🚗 預計車程約 1.5 - 2 小時，預計晚上 20:30 左右平安抵達 7-11 快來門市。</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 2.5: Aquarium Guide -->
-        <section id="aquarium" class="scroll-mt-20">
-            <div class="flex justify-between items-end border-b-2 border-ocean pb-2 mb-6">
-                <h2 class="text-2xl font-bold inline-block">🐟 海生館高效攻略</h2>
-            </div>
-            <p class="mb-6 text-gray-700 leading-relaxed">
-                預計於 Day 1 下午 13:30 - 16:00 停留。館區廣大，為了節省腳力與體力，請參考下方的概念地圖動線，並根據時間鎖定必看的餵食秀！
-            </p>
-
-            <!-- 概念地圖與動線 -->
-            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 mb-8">
-                <h3 class="font-bold text-lg text-ocean mb-4">🗺️ 展館分布與建議動線 (入口進入後)</h3>
-                
-                <div class="flex flex-col md:flex-row gap-4 justify-between items-center relative">
-                    <!-- 珊瑚王國 -->
-                    <div class="w-full md:w-1/3 bg-white border-t-4 border-pink-400 p-4 rounded-lg shadow-sm text-center z-10">
-                        <div class="text-4xl mb-2">🪸</div>
-                        <h4 class="font-bold text-stone">珊瑚王國館</h4>
-                        <p class="text-xs text-gray-500 mt-1">海底隧道、白鯨池</p>
-                        <div class="mt-2 text-xs bg-pink-50 text-pink-700 py-1 rounded font-bold">📍 入口左手邊</div>
-                    </div>
-
-                    <div class="hidden md:block text-2xl text-gray-400">➡️</div>
-                    <div class="md:hidden text-2xl text-gray-400">⬇️</div>
-
-                    <!-- 台灣水域 -->
-                    <div class="w-full md:w-1/3 bg-white border-t-4 border-blue-400 p-4 rounded-lg shadow-sm text-center z-10">
-                        <div class="text-4xl mb-2">🇹🇼</div>
-                        <h4 class="font-bold text-stone">台灣水域館</h4>
-                        <p class="text-xs text-gray-500 mt-1">大洋池、觸摸池</p>
-                        <div class="mt-2 text-xs bg-blue-50 text-blue-700 py-1 rounded font-bold">📍 入口右手邊</div>
-                    </div>
-
-                    <div class="hidden md:block text-2xl text-gray-400">➡️</div>
-                    <div class="md:hidden text-2xl text-gray-400">⬇️</div>
-
-                    <!-- 世界水域 -->
-                    <div class="w-full md:w-1/3 bg-white border-t-4 border-teal-400 p-4 rounded-lg shadow-sm text-center z-10">
-                        <div class="text-4xl mb-2">🐧</div>
-                        <h4 class="font-bold text-stone">世界水域館</h4>
-                        <p class="text-xs text-gray-500 mt-1">企鵝館、巨型海藻森林</p>
-                        <div class="mt-2 text-xs bg-teal-50 text-teal-700 py-1 rounded font-bold">📍 需出主館往後棟走</div>
-                    </div>
-                </div>
-                
-                <p class="mt-4 text-sm text-gray-600 bg-white p-3 rounded border border-gray-200">
-                    💡 <strong>嚮導建議走法：</strong> 13:30 抵達後，先直奔後棟的<strong>【世界水域館】</strong>看 14:00 的海藻森林秀，接著 15:00 看企鵝。之後慢慢走回主館逛<strong>【珊瑚王國】</strong>與<strong>【台灣水域】</strong>，避開剛入園的人潮。
-                </p>
-            </div>
-
-            <!-- 互動式節目表 -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <h3 class="font-bold text-lg text-stone mb-4 border-b pb-2">⏰ 下午時段節目表 (13:00 以後)</h3>
-                
-                <!-- 篩選器 -->
-                <div class="flex flex-wrap gap-2 mb-6" id="aqua-filters">
-                    <button class="aqua-btn active bg-ocean text-white px-4 py-1.5 rounded-full text-sm transition" data-pavilion="all">全部節目</button>
-                    <button class="aqua-btn bg-gray-100 text-stone px-4 py-1.5 rounded-full text-sm hover:bg-gray-200 transition" data-pavilion="pink">🪸 珊瑚王國</button>
-                    <button class="aqua-btn bg-gray-100 text-stone px-4 py-1.5 rounded-full text-sm hover:bg-gray-200 transition" data-pavilion="blue">🇹🇼 台灣水域</button>
-                    <button class="aqua-btn bg-gray-100 text-stone px-4 py-1.5 rounded-full text-sm hover:bg-gray-200 transition" data-pavilion="teal">🐧 世界水域</button>
-                </div>
-
-                <!-- 節目列表 -->
-                <div class="space-y-3" id="aqua-schedule-list">
-                    <!-- JS 生成內容 -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 3: Food Map (Interactive) -->
-        <section id="food" class="scroll-mt-20">
-            <div class="flex justify-between items-end border-b-2 border-ocean pb-2 mb-6">
-                <h2 class="text-2xl font-bold inline-block">🍽️ 民宿老闆口袋美食地圖</h2>
-            </div>
-            <div class="bg-yellow-50 border-l-4 border-sunset p-4 rounded-r-lg mb-6 shadow-sm">
-                <p class="text-gray-700 font-medium">
-                    💡 <strong>海邊走走旅居老闆私房推薦：</strong> 這裡收錄了在地人愛吃、價格合理且非觀光客網紅店的精選清單。看到標示 <span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-xs font-bold">🎁 報名有招待</span> 的餐廳，結帳或點餐時記得說：「是萬里桐海邊走走旅居介紹的」喔！
-                </p>
-            </div>
-            
-            <!-- Filters -->
-            <div class="flex flex-wrap gap-2 mb-6" id="food-filters">
-                <button class="filter-btn active bg-ocean text-white px-4 py-2 rounded-full text-sm transition" data-filter="all">全部</button>
-                <button class="filter-btn bg-white text-stone border border-gray-300 px-4 py-2 rounded-full text-sm hover:bg-gray-50 transition" data-filter="local_noodle">🍜 在地麵食/小吃</button>
-                <button class="filter-btn bg-white text-stone border border-gray-300 px-4 py-2 rounded-full text-sm hover:bg-gray-50 transition" data-filter="chinese_seafood">🥢 中式/海鮮熱炒</button>
-                <button class="filter-btn bg-white text-stone border border-gray-300 px-4 py-2 rounded-full text-sm hover:bg-gray-50 transition" data-filter="bistro_thai">🍛 簡餐/異國料理</button>
-                <button class="filter-btn bg-white text-stone border border-gray-300 px-4 py-2 rounded-full text-sm hover:bg-gray-50 transition" data-filter="dessert">🍧 甜點/中途休息</button>
-            </div>
-
-            <!-- Food Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="food-grid">
-                <!-- Content injected by JS -->
-            </div>
-        </section>
-
-        <!-- Section 4: Crisis Management -->
-        <section id="crisis" class="scroll-mt-20 bg-red-50 border-l-4 border-danger p-6 rounded-r-xl shadow-sm mb-12">
-            <div class="flex items-center gap-2 mb-4">
-                <span class="text-3xl">🚨</span>
-                <h2 class="text-2xl font-bold text-danger">危機處理模式 (Crisis Mode)</h2>
-            </div>
-            <p class="text-gray-700 mb-4 font-medium">遇到突發狀況請保持冷靜，請參閱以下標準作業流程 (SOP)：</p>
-            
-            <div class="space-y-4">
-                <div class="bg-white p-4 rounded shadow-sm">
-                    <h3 class="font-bold text-lg mb-2 text-stone">狀況一：交通中斷 / 塞車嚴重</h3>
-                    <ul class="list-disc pl-5 text-gray-600 space-y-1 text-sm">
-                        <li><strong>第一步聯絡：</strong> 免聯絡，打開 Google Maps 查看即時路況，或收聽警廣。</li>
-                        <li><strong>備案選擇：</strong> 若國道3號塞車，可考慮改走<span class="bg-yellow-100 px-1">台1線 (省道)</span>或<span class="bg-yellow-100 px-1">台17線 (沿海公路)</span>。</li>
-                        <li><strong>行程調整：</strong> 若延誤過久，果斷取消當日後續不重要的行程，先確保安全抵達民宿。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-white p-4 rounded shadow-sm">
-                    <h3 class="font-bold text-lg mb-2 text-stone">狀況二：天候不佳 (豪大雨/颱風警報)</h3>
-                    <ul class="list-disc pl-5 text-gray-600 space-y-1 text-sm">
-                        <li><strong>第一步聯絡：</strong> 
-                            1. 聯絡「鹿野仙競沙灘車」確認是否取消或改期。<br>
-                            2. 聯絡「海邊走走旅居」確認是否可延期 (若發布陸警)。
-                        </li>
-                        <li><strong>保留證據：</strong> 截圖中央氣象署的警報畫面，作為退費或延期交涉的依據。</li>
-                        <li><strong>備案選擇：</strong> 啟動「全室內備案」。增加在海生館停留時間、改去屏東市區百貨、或在民宿內買零食看電影。絕對避免前往海邊或山區。</li>
-                    </ul>
-                </div>
-
-                <div class="bg-white p-4 rounded shadow-sm">
-                    <h3 class="font-bold text-lg mb-2 text-stone">狀況三：車輛拋錨或事故</h3>
-                    <ul class="list-disc pl-5 text-gray-600 space-y-1 text-sm">
-                        <li><strong>第一步聯絡：</strong> 
-                            1. 人員受傷撥 119、報警撥 110。<br>
-                            2. 聯絡您的「汽車保險公司」請求道路救援。
-                        </li>
-                        <li><strong>保留證據：</strong> 放置三角牌後，在安全處拍照錄影現場狀況、保留報案三聯單、拖吊收據。</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="bg-stone text-white text-center py-6 mt-12">
-        <p class="text-sm">為您專屬規劃的旅遊小工具 🏖️ 祝您旅途愉快、平安順心。</p>
-    </footer>
-
-    <!-- JavaScript Logic -->
-    <script>
-        // --- Mobile Menu Toggle ---
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-        });
-        // Close menu on link click
-        menu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => menu.classList.add('hidden'));
-        });
-
-        // --- Budget Chart Logic ---
-        const budgetCtx = document.getElementById('budgetChart').getContext('2d');
-        new Chart(budgetCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['住宿 ($8,400)', '交通 ($1,500)', '餐飲 ($4,000)', '門票與活動 ($2,400)'],
-                datasets: [{
-                    data: [8400, 1500, 4000, 2400],
-                    backgroundColor: ['#4A90E2', '#F5A623', '#7ED321', '#9013FE'],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                let value = context.parsed;
-                                let total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                let percentage = Math.round((value / total) * 100) + '%';
-                                return ` ${context.label.split(' ')[0]}: $${value.toLocaleString()} (${percentage})`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-
-        // --- Food Map Logic (Updated with B&B Owner's List) ---
-        const foodData = [
-            // 簡餐 / 異國 (bistro_thai)
-            { name: '快樂鳥', category: 'bistro_thai', price: '$300-$600', desc: '激推海鮮披薩、烤春雞、水果氣泡飲。份量足裝潢美，親子寵物友善。', query: '恆春 快樂鳥', perk: true, icon: '🍕' },
-            { name: '一杯咖啡', category: 'bistro_thai', price: '合理', desc: '家常菜版的簡餐，五穀飯非常好吃，餐點讚但上餐稍慢可耐心等候。', query: '恆春 一杯咖啡', perk: false, icon: '🍛' },
-            { name: '象廚泰式料理', category: 'bistro_thai', price: '合理', desc: '庭園式好停車。恆春月亮蝦餅最厚的應該是他們，餐點好吃。', query: '恆春 象廚', perk: false, icon: '🐘' },
-            { name: '三輪車泰式料理', category: 'bistro_thai', price: '合理', desc: '餐點好吃價格合理，但較不好停車，首推還是象廚。', query: '恆春 三輪車泰式', perk: false, icon: '🌶️' },
-            { name: '麋谷 Migu village', category: 'bistro_thai', price: '~$250', desc: '舊碾米廠改建的特色餐廳，烤飯糰套餐精緻好吃 (需訂位)。', query: '恆春 麋谷', perk: false, icon: '🍙' },
-
-            // 中式 / 海產 (chinese_seafood)
-            { name: '北門家常菜', category: 'chinese_seafood', price: '實惠', desc: '無菜單標價，依人數給量。首推恆春最好吃豬腳，超級下飯！', query: '恆春 北門家常菜', perk: false, icon: '🥘' },
-            { name: '漁文海產店', category: 'chinese_seafood', price: '合理', desc: '位於紅柴坑，離民宿僅5分鐘車程。海鮮價格合理，兩人也好點菜。', query: '恆春 漁文海產店', perk: false, icon: '🦀' },
-            { name: '山下人家', category: 'chinese_seafood', price: '合理', desc: '餐點好吃出餐快，份量偏多！假日最好事先訂位。', query: '恆春 山下人家', perk: false, icon: '🥢' },
-            { name: '邱家生魚片 (後壁湖)', category: 'chinese_seafood', price: '~$400', desc: '超厚切、高CP值生魚片，Day 2 中午順遊後壁湖的選擇。', query: '後壁湖 邱家生魚片', perk: false, icon: '🐟' },
-
-            // 在地麵食 / 小吃 (local_noodle)
-            { name: '古城擔仔麵', category: 'local_noodle', price: '便宜', desc: '營業17:00-24:00。品項多價格便宜，非常好吃。宵夜好去處！', query: '恆春 古城擔仔麵', perk: true, icon: '🍜' },
-            { name: '恆春大麵', category: 'local_noodle', price: '~$80', desc: '萬里桐唯一有做晚餐的麵店。飯麵水餃都有，份量足，開到19:00。', query: '恆春 萬里桐 恆春大麵', perk: false, icon: '🥟' },
-            { name: '秋香麵店', category: 'local_noodle', price: '~$60', desc: '民宿老闆心中傳統麵店Top 1！在地人日常愛吃，在快樂鳥旁邊。', query: '恆春 秋香麵店', perk: false, icon: '🍜' },
-            { name: '謝家古早味麻醬麵', category: 'local_noodle', price: '~$60', desc: '在地人平常會吃的麵店，麻醬麵超級讚。', query: '恆春 謝家古早味麻醬麵', perk: false, icon: '🍜' },
-            { name: '鄉村冬粉鴨', category: 'local_noodle', price: '~$150', desc: '老字號！滷味都好吃，敢吃的話推薦試試看「豬氣管」。', query: '恆春 鄉村冬粉鴨', perk: false, icon: '🦆' },
-            { name: '鴨香飯', category: 'local_noodle', price: '$85', desc: '首推鴨肉飯+荷包蛋！鴨肉已去骨，好吃份量又足夠。', query: '恆春 鴨香飯', perk: false, icon: '🦆' },
-            
-            // 甜點 / 中途休息站 (dessert)
-            { name: '柯記古早味綠豆饌', category: 'dessert', price: '~$50', desc: '恆春必吃在地甜點，消暑解渴。', query: '恆春 柯記綠豆饌', perk: false, icon: '🥣' },
-            { name: '肥春閣', category: 'dessert', price: '~$150', desc: '老屋改造咖啡廳，躲避下午烈日的好去處。', query: '恆春 肥春閣', perk: false, icon: '☕' }
-        ];
-
-        const foodGrid = document.getElementById('food-grid');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-
-        // Function to render food cards
-        function renderFood(filterType) {
-            foodGrid.innerHTML = ''; 
-            const filteredData = filterType === 'all' ? foodData : foodData.filter(item => item.category === filterType);
-            
-            if (filteredData.length === 0) {
-                foodGrid.innerHTML = '<p class="text-gray-500 col-span-full text-center py-8">此分類暫無資料。</p>';
-                return;
-            }
-
-            filteredData.forEach(item => {
-                const perkBadge = item.perk ? `<span class="mt-1 inline-block text-xs font-bold bg-red-100 text-red-600 px-2 py-0.5 rounded shadow-sm">🎁 報「海邊走走旅居」有招待</span>` : '';
-                
-                const card = `
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition flex flex-col h-full">
-                        <div class="flex justify-between items-start mb-2">
-                            <h4 class="font-bold text-stone text-lg leading-tight">${item.icon} ${item.name}</h4>
-                            <span class="text-xs font-bold text-sunset bg-orange-50 px-2 py-1 rounded whitespace-nowrap ml-2">${item.price}</span>
-                        </div>
-                        ${perkBadge}
-                        <p class="text-sm text-gray-600 mt-2 mb-4 flex-grow">${item.desc}</p>
-                        <a href="https://www.google.com/maps/search/?api=1&query=${item.query}" target="_blank" class="text-center w-full block text-sm text-ocean border border-ocean px-3 py-1.5 rounded hover:bg-ocean hover:text-white transition">
-                            📍 Google 導航
-                        </a>
-                    </div>
-                `;
-                foodGrid.innerHTML += card;
-            });
-        }
-
-        // Add event listeners to filter buttons
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                // Update active button styling
-                filterBtns.forEach(b => {
-                    b.classList.remove('bg-ocean', 'text-white');
-                    b.classList.add('bg-white', 'text-stone');
-                });
-                e.target.classList.remove('bg-white', 'text-stone');
-                e.target.classList.add('bg-ocean', 'text-white');
-
-                // Render specific category
-                renderFood(e.target.dataset.filter);
-            });
-        });
-
-        // Initial render
-        renderFood('all');
-
-        // --- Aquarium Schedule Logic ---
-        const aquaSchedule = [
-            { time: '13:00', name: '大洋池餵食秀', pavilion: 'blue', pavilionName: '台灣水域館', desc: '潛水員與滿池魚群的壯觀互動', highlight: false },
-            { time: '14:00', name: '海藻森林餵食', pavilion: 'teal', pavilionName: '世界水域館', desc: '高達10公尺的巨型海藻與可愛海豹', highlight: true },
-            { time: '14:30', name: '觸摸池開放', pavilion: 'blue', pavilionName: '台灣水域館', desc: '親手觸摸海星與海參 (需洗手)', highlight: false },
-            { time: '15:00', name: '企鵝餵食秀', pavilion: 'teal', pavilionName: '世界水域館', desc: '超人氣！看企鵝們成群搶魚吃', highlight: true },
-            { time: '15:00', name: '與魚共舞', pavilion: 'pink', pavilionName: '珊瑚王國館', desc: '海底隧道內的潛水員餵食互動', highlight: false },
-            { time: '16:30', name: '大洋池餵食秀', pavilion: 'blue', pavilionName: '台灣水域館', desc: '閉館前的最後一場壯觀餵食', highlight: false }
-        ];
-
-        const aquaList = document.getElementById('aqua-schedule-list');
-        const aquaBtns = document.querySelectorAll('.aqua-btn');
-
-        function renderAqua(filterType) {
-            aquaList.innerHTML = '';
-            const filtered = filterType === 'all' ? aquaSchedule : aquaSchedule.filter(item => item.pavilion === filterType);
-            
-            filtered.forEach(item => {
-                // Determine colors based on pavilion
-                let borderColor = 'border-gray-200';
-                let tagBg = 'bg-gray-100';
-                let tagText = 'text-gray-600';
-                
-                if(item.pavilion === 'pink') { borderColor = 'border-pink-200'; tagBg = 'bg-pink-50'; tagText = 'text-pink-700'; }
-                if(item.pavilion === 'blue') { borderColor = 'border-blue-200'; tagBg = 'bg-blue-50'; tagText = 'text-blue-700'; }
-                if(item.pavilion === 'teal') { borderColor = 'border-teal-200'; tagBg = 'bg-teal-50'; tagText = 'text-teal-700'; }
-
-                const badge = item.highlight ? `<span class="ml-2 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded animate-pulse">✨ 嚮導推薦必看</span>` : '';
-
-                const html = `
-                    <div class="flex items-center p-3 border-l-4 ${borderColor} bg-white hover:bg-gray-50 transition rounded-r-lg border-y border-r">
-                        <div class="font-bold text-xl text-ocean w-20 flex-shrink-0">${item.time}</div>
-                        <div class="flex-grow">
-                            <div class="flex items-center flex-wrap">
-                                <h4 class="font-bold text-stone text-md">${item.name}</h4>
-                                ${badge}
-                            </div>
-                            <p class="text-sm text-gray-500">${item.desc}</p>
-                        </div>
-                        <div class="hidden sm:block">
-                            <span class="text-xs font-bold ${tagBg} ${tagText} px-2 py-1 rounded">${item.pavilionName}</span>
-                        </div>
-                    </div>
-                `;
-                aquaList.innerHTML += html;
-            });
-        }
-
-        aquaBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                aquaBtns.forEach(b => {
-                    b.classList.remove('bg-ocean', 'text-white');
-                    b.classList.add('bg-gray-100', 'text-stone');
-                });
-                e.target.classList.remove('bg-gray-100', 'text-stone');
-                e.target.classList.add('bg-ocean', 'text-white');
-                renderAqua(e.target.dataset.pavilion);
-            });
-        });
-
-        // Init aquarium schedule
-        renderAqua('all');
-
-    </script>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚶‍♀️ 散步平路前往｜<b>約 6 – 8 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d1-4">
+        <div class="stop-top"><span class="time-badge">14:45 – 17:15</span><span class="tag booked">已預約 15:30 場次</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-4', this)">首里城公園・正殿參觀＆西台看夕陽</div>
+        <div class="stop-desc">先在守禮門外圍拍照，15:30–15:59 出示官網預約 QR Code 進入首里城正殿參觀，出來後於西台展望台欣賞夕陽。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=首里城公園">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚶‍♀️ 步行前往餐廳｜<b>約 5 – 8 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d1-5">
+        <div class="stop-top"><span class="time-badge">17:30 – 18:45</span><span class="tag booked">已訂獨立禁菸包廂</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-5', this)">晚餐：首里茶房 美里うどぅん</div>
+        <div class="stop-desc">出示預約編號 PL796462937365465 入座獨立禁菸包廂，享用軟骨豬肋排沖繩麵等熱騰騰古民家料理。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=首里茶房+美里うどぅん">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚕 請店家協助叫計程車直達｜<b>約 20 – 25 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d1-6">
+        <div class="stop-top"><span class="time-badge">19:10 – 21:00</span><span class="tag tax">退稅注意時間</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d1-6', this)">浦添西海岸 PARCO CITY 逛街血拼</div>
+        <div class="stop-desc">專心逛 UNIQLO、GU、無印良品、藥妝與 1 樓超市。21:00 搭計程車（約 15–20 分鐘）回飯店泡頂樓大浴場。</div>
+        <div class="stop-note tax-note">🧾 <b>退稅提醒：</b>各專櫃獨立計算（未稅滿 ¥5,000），若商場設集中退稅櫃檯請務必留意晚間受理截止時間（約 21:00–21:30），結帳選「機場現金領取」。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=SAN-A+浦添西海岸+PARCO+CITY">📍 Google Maps</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div id="day-2" class="day-content" style="display:none;">
+      <div class="stop-card" id="card-d2-1">
+        <div class="stop-top"><span class="time-badge">07:55 – 08:30</span><span class="tag booked">ORIX 已預約</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-1', this)">ORIX 旭橋站西店取車 ➔ 回飯店接媽媽</div>
+        <div class="stop-desc">步行 5–8 分鐘至營業所（編號 RAV744280），備妥「台灣駕照正本＋日文譯本＋護照」取車，錄影檢查外觀後開回飯店接媽媽。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=ORIX+Rent-A-Car+Naha+Asahibashi+Station+West">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚗 自駕平面道路（免過路費・免ETC）｜<b>約 35 – 40 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d2-2">
+        <div class="stop-top"><span class="time-badge">09:15 – 12:00</span><span class="tag booked">FunPASS 換票</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-2', this)">沖繩世界・玉泉洞＆EISA 太鼓舞</div>
+        <div class="stop-desc">於換票機掃描 FunPASS 兌換紙本門票入場，參觀鐘乳石洞（洞內地面微濕請穿防滑鞋）並觀賞震撼太鼓舞表演。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=沖繩世界+玉泉洞">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚗 沿南部海岸線自駕｜<b>約 30 – 35 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d2-3">
+        <div class="stop-top"><span class="time-badge">12:35 – 16:15</span><span class="tag tax">CUBE JCB 優惠／退稅</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-3', this)">ASHIBINAA Outlet ＆ iias 沖繩豐崎</div>
+        <div class="stop-desc">享用商場全熟熱食午餐（沖繩料理、拉麵、牛排定食），餐後兩棟商場連著逛足 3 小時，戰利品直接放後車廂免提重物。</div>
+        <div class="stop-note tax-note">🧾 <b>退稅提醒：</b>Outlet 與 iias 採各店鋪獨立免稅結帳，未稅滿 ¥5,000 出示護照選「機場領現金」。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=沖繩平價精品購物城+ASHIBINAA">📍 ASHIBINAA</a>
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=iias+沖繩豐崎">📍 iias 豐崎</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚗 跨海大橋自駕前往｜<b>約 10 – 12 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d2-4">
+        <div class="stop-top"><span class="time-badge">16:25 – 17:40</span><span class="tag">海景夕陽</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-4', this)">瀨長島 Umikaji Terrace 看夕陽</div>
+        <div class="stop-desc">在純白小希臘露台欣賞海景夕陽、喝咖啡吃甜點、近距離看飛機降落那霸機場。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=瀨長島+Umikaji+Terrace">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">⛽ 自駕回那霸 <b>約 20 分鐘</b> ➔ 加滿油 19:00 前還車 ➔ 回飯店放戰利品（預留 <b>50 分鐘</b>緩衝）</div></div>
+
+      <div class="stop-card" id="card-d2-5">
+        <div class="stop-top"><span class="time-badge">20:00 – 21:30</span><span class="tag booked">平安夜正式定案</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-5', this)">晚餐：焼肉 あきた苑 泉崎店（吧台席）</div>
+        <div class="stop-desc">飯店步行 4–5 分鐘即達，出示編號 PL79646459360619f。點飲料跟店員猜拳贏了可免費加大杯！</div>
+        <div class="stop-note">👕 <b>防煙提醒：</b>入座後先向店員索取塑膠袋把外套包包封好，穿好清洗的衣服前往（勿穿新買外套）。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=焼肉+あきた苑+泉崎店">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚶‍♀️ 飯後散步前往｜<b>約 10 – 12 分鐘</b>（或計程車 <b>約 3 分鐘</b>）</div></div>
+
+      <div class="stop-card" id="card-d2-6">
+        <div class="stop-top"><span class="time-badge">21:40 – 23:00</span><span class="tag tax">免稅專櫃＋優惠券</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-6', this)">宵夜掃貨：唐吉訶德 那霸壺川店</div>
+        <div class="stop-desc">走道比國際通店寬敞好逛、營業至凌晨 03:00！採買藥妝、零食伴手禮後步行或搭計程車回飯店泡湯。</div>
+        <div class="stop-note tax-note">🧾 <b>退稅提醒：</b>未稅滿 ¥5,000（含稅 ¥5,500）直接排「免稅專用結帳櫃檯」，開啟網頁版電子優惠券刷條碼，並告知「機場現金退稅」。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=唐吉訶德+那霸壺川店">📍 那霸壺川店</a>
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=唐吉訶德+國際通り店">📍 備選：國際通店</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 3 -->
+    <div id="day-3" class="day-content" style="display:none;">
+      <div class="stop-card" id="card-d3-1">
+        <div class="stop-top"><span class="time-badge">08:45 – 09:45</span><span class="tag">暖胃全熟定食</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-1', this)">早餐：Marutama 味噌飯屋（路線 A）</div>
+        <div class="stop-desc">飯店步行 3–4 分鐘即達（07:30 開門），享用熱騰騰玉那霸味噌湯定食與花生豆腐，支援手機掃碼中文點餐。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=味噌めしや+まるたま">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚝 步行 6 分鐘至縣廳前站 ➔ 搭單軌 2 站（<b>約 4 分鐘</b>・¥240）至牧志站</div></div>
+
+      <div class="stop-card" id="card-d3-2">
+        <div class="stop-top"><span class="time-badge">10:00 – 11:40</span><span class="tag tax">乾貨伴手禮</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-2', this)">第一牧志公設市場＆周邊商店街</div>
+        <div class="stop-desc">逛市場購買黑糖、海葡萄、沖繩麵條、苦瓜乾等乾貨伴手禮（市場內傳統攤販多僅收現金且無退稅）。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=那霸市第一牧志公設市場">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚶‍♀️ 沿國際通平路散步往回走｜<b>約 12 – 15 分鐘</b>（12:10 集合）</div></div>
+
+      <div class="stop-card" id="card-d3-3">
+        <div class="stop-top"><span class="time-badge">12:30 – 15:35</span><span class="tag booked">KKday 觀光巴士</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-3', this)">縣廳前發車 ➔ 波上宮 ➔ 殘波岬燈塔</div>
+        <div class="stop-desc">於「縣廳前 Blue Seal Palette 久茂地店前」出示 QR Code 上車。依序停靠波上宮（1小時）與殘波岬燈塔（35分鐘）。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Blue+Seal+Palette+久茂地店">📍 集合點</a>
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=波上宮">📍 波上宮</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚌 觀光巴士直達｜<b>約 35 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d3-4">
+        <div class="stop-top"><span class="time-badge">16:10 – 18:40</span><span class="tag">停留 2.5 小時</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-4', this)">美國村：海濱夕陽 ➔ 熱食晚餐 ➔ 聖誕樹點燈</div>
+        <div class="stop-desc">16:10–17:15 海濱步道看夕陽 ➔ 17:15 提早吃熱食（海景 WaGyu Café Kapuka、Kijimuna 歐姆蛋塔可飯或追風丸拉麵） ➔ 18:10 拍聖誕樹點燈並於 18:30 回車。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=美濱美國村">📍 美國村</a>
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Hokkaido+Ramen+Hayatemaru+Chatan">📍 追風丸拉麵</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚌 觀光巴士直達｜<b>約 30 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d3-5">
+        <div class="stop-top"><span class="time-badge">19:10 – 20:40</span><span class="tag booked">FunPASS＋補¥500</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-5', this)">東南植物樂園・夜間燈光秀＆19:45 聖誕煙火</div>
+        <div class="stop-desc">出示 FunPASS App 並於現場補差價 ¥500／人入場，欣賞水上光雕燈海與 19:45 聖誕限定煙火秀！21:40 返回縣廳前解散回飯店。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=東南植物樂園">📍 Google Maps</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div id="day-4" class="day-content" style="display:none;">
+      <div class="stop-card" id="card-d4-1">
+        <div class="stop-top"><span class="time-badge">07:15 – 08:25</span><span class="tag booked">飯店自助早餐（2人）</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d4-1', this)">Hotel Resol Trinity Naha 1樓早餐 ➔ 退房</div>
+        <div class="stop-desc">07:15 至 1 樓餐廳享用熱騰騰飯店早餐（建議週五晚間回飯店時先向櫃檯加購，約 ¥1,800–¥2,200/人）；08:05 回房拿行李並<b>再次確認所有免稅品封袋完好未拆封</b>後退房。</div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚝 步行 4 分鐘至旭橋站 ➔ 單軌 5 站（<b>約 11 分鐘</b>・¥290）至那霸機場</div></div>
+
+      <div class="stop-card" id="card-d4-2">
+        <div class="stop-top"><span class="time-badge">09:00 – 09:40</span><span class="tag tax">關鍵步驟 1：先申報再託運</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d4-2', this)">那霸機場國際線 3 樓：海關機台掃護照申報退稅</div>
+        <div class="stop-desc"><b>務必在華航託運行李前完成！</b>找到國際線 3 樓海關自助申報機（KIOSK）掃描護照正本確認海關紀錄，通過後再去華航櫃檯託運大件行李。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=那霸機場國際線航廈">📍 Google Maps</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🛂 完成華航報到託運 ➔ 隨身安檢＆出境審查（<b>約 30 – 45 分鐘</b>）</div></div>
+
+      <div class="stop-card" id="card-d4-3">
+        <div class="stop-top"><span class="time-badge">10:15 – 11:25</span><span class="tag tax">關鍵步驟 2：出境後領現金</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d4-3', this)">候機室 GLORY 退稅機領日圓現鈔＋免稅店採買</div>
+        <div class="stop-desc">通過出境審查進入 2 樓候機室（42 號登機門附近），在「GLORY 自動退稅機」掃描護照領取所有日圓退稅現金！隨後逛 DFS 與伴手禮店花光剩餘日幣。</div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🛫 前往登機門（11:25 開始登機）</div></div>
+
+      <div class="stop-card" id="card-d4-4">
+        <div class="stop-top"><span class="time-badge">11:55 起飛</span><span class="tag booked">華航返台</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d4-4', this)">搭乘中華航空班機順利返台 🇹🇼</div>
+        <div class="stop-desc">機上供應熱食簡餐，帶著滿滿戰利品與聖誕回憶快樂回家！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VOUCHERS -->
+  <section id="tab-vouchers" class="tab-panel">
+    <div class="section-title">🏨 住宿與交通核心資料</div>
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Hotel Resol Trinity Naha（連住 3 晚）</div>
+          <div class="voucher-meta">地址：〒900-0029 沖縄県那覇市旭町7（旭橋站步行 4 分鐘）<br>Visit Japan Web 填寫電話：<span class="code-box">098-863-9269</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <button class="btn-copy" onclick="copyText('098-863-9269', this)">複製電話</button>
+          <button class="btn-copy" style="background:#475569;" onclick="copyText('沖縄県那覇市旭町7', this)">複製地址</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">中華航空來回航班（2 人）</div>
+          <div class="voucher-meta">去程：12/23(三) 10:50 抵達那霸<br>回程：12/26(六) 11:55 那霸起飛（全艙附熱食簡餐）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🎟️ 景點門票・租車・巴士憑證</div>
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Okinawa FunPASS 超值 3 合 1（2 張成人票）</div>
+          <div class="voucher-meta">綁定於手機 App：①首里達摩寺御守 ②玉泉洞門票 ③東南植物樂園夜間燈光秀（12/25 現場補 ¥500／人）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">首里城正殿門票（官網已結帳）</div>
+          <div class="voucher-meta">入場場次：<b>2026/12/23(三) 15:30 – 15:59</b>（大人 2 枚・憑 QR Code 入場）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Klook 租車：ORIX 那霸旭橋站西店</div>
+          <div class="voucher-meta">12/24(四) 08:00–19:00 ｜ Honda Fit（全平面道路免 ETC）<br>訂單編號：<span class="code-box">RAV744280</span></div>
+        </div>
+        <button class="btn-copy" onclick="copyText('RAV744280', this)">複製編號</button>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">KKday 觀光巴士團（12/25 週五）</div>
+          <div class="voucher-meta">純巴士交通方案 × 2 人份 ｜ 12:10 縣廳前 Blue Seal Palette 久茂地店前集合（12:30 發車）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🍽️ 晚餐確認訂位編號</div>
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Day 1｜首里茶房 美里うどぅん（獨立禁菸包廂）</div>
+          <div class="voucher-meta">2026/12/23(三) 17:30 ｜ 2 名 ｜ 電話：050-5487-7298<br>預約編號：<span class="code-box">PL796462937365465</span></div>
+        </div>
+        <button class="btn-copy" onclick="copyText('PL796462937365465', this)">複製編號</button>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Day 2｜焼肉 あきた苑 泉崎店（吧台席・正式定案）</div>
+          <div class="voucher-meta">2026/12/24(四) 20:00 ｜ 2 名 ｜ 電話：050-5494-6421<br>預約編號：<span class="code-box">PL79646459360619f</span></div>
+        </div>
+        <button class="btn-copy" onclick="copyText('PL79646459360619f', this)">複製編號</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CHECKLIST -->
+  <section id="tab-checklist" class="tab-panel">
+    <div class="section-title">⏳ 出發前最後 3 項收尾代辦</div>
+    <div class="info-card">
+      <label class="check-item"><input type="checkbox" data-chk="todo1"><span>購買日本 eSIM 上網卡（12/23–12/26 共 4 天方案 × 2 人份，出發當天於機場掃碼安裝）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="todo2"><span>投保旅遊平安險＋班機延誤不便險（12/23–12/26 × 2 人份）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="todo3"><span>出發前 1–2 週填寫 Visit Japan Web（飯店電話填 0988639269）並截圖保存 QR Code</span></label>
+    </div>
+
+    <div class="section-title">🪪 自駕三寶＆退稅必備證件（缺一不可）</div>
+    <div class="info-card">
+      <label class="check-item"><input type="checkbox" data-chk="doc1"><span><b>中華民國護照正本（2 本）：</b>日本實體門市辦理退稅「必須出示實體護照正本」，影本與照片無效！</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="doc2"><span><b>台灣汽車駕照正本：</b>12/24 早上 ORIX 取車必備</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="doc3"><span><b>監理站駕照日文譯本：</b>與台灣駕照正本放在一起</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="doc4"><span><b>日幣現金約 ¥58,000（台幣 1.2 萬）：</b>多換 15–20 張 ¥1,000 小鈔（含市場、計程車、樂園差價與週六飯店早餐 2 人份預備金）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="doc5"><span><b>主力信用卡：</b>台新 Richart（切換玩旅刷）＋ 國泰 CUBE（JCB 卡登錄沖繩商場活動）</span></label>
+    </div>
+
+    <div class="section-title">🧣 媽媽貼心保暖＆衣物裝備</div>
+    <div class="info-card">
+      <label class="check-item"><input type="checkbox" data-chk="gear1"><span><b>防風外套＆圍巾：</b>12 月底沖繩傍晚海邊（瀨長島、殘波岬、美國村、東南植物樂園）風較涼</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="gear2"><span><b>好走防滑休閒鞋：</b>首里城石板路與玉泉洞鐘乳石洞地面微濕，務必穿防滑好走的鞋子</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="gear3"><span><b>12/24 晚上吃燒肉專用好清洗衣物：</b>傳統燒肉油煙較重，勿穿剛買的新外套去吃</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="gear4"><span><b>輕便防蚊液：</b>Day 3 晚上逛東南植物樂園戶外園區使用</span></label>
+    </div>
+  </section>
+
+  <!-- TAB 4: TAX-FREE GUIDE -->
+  <section id="tab-tax" class="tab-panel">
+    <div class="section-title">🆕 2026/11/1 日本退稅新制核心規則</div>
+    <div class="info-card">
+      <div class="voucher-meta" style="color:#1e293b; line-height:1.6;">
+        1️⃣ <b>先付含稅價、機場統一退稅：</b>門市結帳時先刷／付「含稅全額」，同人、同店、同日消費<b>未稅滿 ¥5,000（含稅 ¥5,500）</b>即可辦理退稅登記。<br>
+        2️⃣ <b>結帳指定「機場領取日圓現金」：</b>結帳時主動出示<b>護照正本</b>，告知店員選擇 <b>Airport Cash Refund（機場現金領取）</b>。<br>
+        3️⃣ <b>領現金手續費提醒：</b>機場退稅機領取日圓現鈔時，部分退稅系統會扣除約 <b>1.1%–1.5%</b> 現金處理手續費（其餘全額退還日圓現鈔）。<br>
+        4️⃣ <b>離境前絕對不可拆封：</b>所有免稅購買的藥妝、零食、服飾在通過那霸機場海關查驗前<b>嚴禁拆封使用或食用</b>。
+      </div>
+    </div>
+
+    <div class="section-title">✈️ Day 4 (12/26) 那霸機場「全退現金」3 步驟</div>
+    <div class="info-card">
+      <span class="step-badge">步驟 1｜託運行李前（國際線 3 樓）</span>
+      <div class="voucher-title">先到海關自助申報機（KIOSK）掃描護照</div>
+      <div class="voucher-meta">抵達機場後<b>先別去華航櫃檯託運</b>！先找到國際線 3 樓的海關電子申報機掃描護照正本，確認免稅紀錄核銷（超過 100ml 液體藥妝必須過完這關才能放進大行李箱託運）。</div>
+    </div>
+
+    <div class="info-card">
+      <span class="step-badge">步驟 2｜報到託運與出境審查</span>
+      <div class="voucher-title">華航櫃檯託運大件行李 ➔ 隨身安檢＆出境</div>
+      <div class="voucher-meta">完成海關機台確認後再去華航櫃檯託運行李，隨身攜帶的免稅品（如精品、手提藥妝）過安檢時備查。</div>
+    </div>
+
+    <div class="info-card">
+      <span class="step-badge" style="background:var(--green);">步驟 3｜出境審查後（2 樓候機室）</span>
+      <div class="voucher-title">GLORY 自動退稅機領取所有日圓現鈔！</div>
+      <div class="voucher-meta">通過出境審查進入管制區後，前往 <b>2 樓候機室（42 號登機門附近）</b>的「GLORY 自動退稅機」，掃描護照正本即可現場領出全部日圓現金，直接在旁邊免稅店花掉！</div>
+    </div>
+
+    <div class="section-title">🛍️ 本次行程五大購物點退稅攻略</div>
+    <div class="info-card">
+      <div class="voucher-title">1. PARCO CITY（Day 1 晚上）</div>
+      <div class="voucher-meta">• 各品牌專櫃（UNIQLO、GU、無印、藥妝）<b>各自獨立計算</b>未稅 ¥5,000 門檻。<br>• 商場 22:00 打烊，但免稅手續通常於 <b>21:00–21:30 截止受理</b>，建議 20:30 前完成結帳。</div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-title">2. ASHIBINAA Outlet ＆ iias 沖繩豐崎（Day 2 下午）</div>
+      <div class="voucher-meta">• 兩館皆採「各專櫃獨立免稅結帳」，結帳時直接拿護照給櫃檯人員辦理並選機場領現金。</div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-title">3. 唐吉訶德 那霸壺川店（Day 2 燒肉後）</div>
+      <div class="voucher-meta">• 食品、藥妝、雜貨可合併湊滿未稅 ¥5,000，結帳請直接排 <b>Tax-Free 免稅專用櫃檯</b>，並出示官網即時電子優惠券（刷滿額可再享折扣）。</div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-title">4. 第一牧志公設市場＆國際通小店（Day 3 早上）</div>
+      <div class="voucher-meta">• 市場內乾貨攤販、傳統伴手禮店多數<b>無提供退稅且僅收現金</b>，適合用小鈔零買黑糖與乾貨。</div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-title">5. 那霸機場候機室免稅店（Day 4 領完現金後）</div>
+      <div class="voucher-meta">• 管制區內店鋪直接以「免稅價格」販售，把剛領出來的退稅日圓現鈔拿來買白色戀人、薯條三兄弟最划算！</div>
+    </div>
+  </section>
+
+  <!-- TAB 5: BUDGET & CONVERTER -->
+  <section id="tab-budget" class="tab-panel">
+    <div class="section-title">💱 日幣 ⇄ 台幣即時換算器</div>
+    <div class="info-card">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="input-group">
+          <label>日圓 JPY (¥)</label>
+          <input type="number" id="jpy-input" placeholder="輸入日幣金額" oninput="convertFromJpy()">
+        </div>
+        <div class="input-group">
+          <label>新台幣 TWD (NT$)</label>
+          <input type="number" id="twd-input" placeholder="輸入台幣金額" oninput="convertFromTwd()">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>參考匯率（1 JPY = ? TWD，可自行微調）</label>
+        <input type="number" id="rate-input" step="0.001" value="0.215" oninput="convertFromJpy(); renderExpenses();">
+      </div>
+      <div class="quick-chips">
+        <button class="chip" onclick="setJpy(1000)">¥1,000</button>
+        <button class="chip" onclick="setJpy(5500)">¥5,500 (退稅門檻)</button>
+        <button class="chip" onclick="setJpy(10000)">¥10,000</button>
+        <button class="chip" onclick="setJpy(30000)">¥30,000</button>
+      </div>
+    </div>
+
+    <div class="section-title">📒 母女旅行記帳本（自動兩人均分）</div>
+    <div class="summary-banner">
+      <div><span>總花費預估 (TWD)</span><strong id="total-twd">NT$ 40,469</strong></div>
+      <div><span>平均每人分攤 (÷2)</span><strong id="per-person-twd">NT$ 20,235</strong></div>
+    </div>
+
+    <div class="info-card">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="input-group">
+          <label>消費項目名稱</label>
+          <input type="text" id="exp-name" placeholder="例：燒肉晚餐、飯店早餐">
+        </div>
+        <div class="input-group">
+          <label>幣別</label>
+          <select id="exp-curr">
+            <option value="JPY">日圓 (JPY ¥)</option>
+            <option value="TWD">台幣 (TWD NT$)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <div class="input-group" style="flex:1;">
+          <input type="number" id="exp-amt" placeholder="輸入金額">
+        </div>
+        <button class="btn-copy" style="padding:0 16px; font-size:0.85rem;" onclick="addExpense()">＋ 新增紀錄</button>
+      </div>
+      <div id="expense-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: JAPANESE FINGER CARDS -->
+  <section id="tab-cards" class="tab-panel">
+    <div class="section-title">🗣️ 點擊卡片可「全螢幕放大」給店員／司機看</div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🧾 結帳退稅專用（2026 新制機場領現金）</div>
+      <div class="jp-card-zh">我要辦理免稅手續，並選擇在「機場領取日圓現金」。這是我的護照正本。</div>
+      <div class="jp-card-ja">免税手続きをお願いします。払い戻しは「空港での現金受け取り」を希望します。こちらがパスポートです。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🚫 媽媽飲食需求（不吃生食・需全熟）</div>
+      <div class="jp-card-zh">我媽媽不吃生食（生魚片、生蛋、半熟肉）。請問這道料理是完全煮熟的嗎？</div>
+      <div class="jp-card-ja">母は生もの（お刺身・生卵・レアのお肉）が食べられません。こちらの料理はすべて中までしっかり火が通っていますか？</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🚕 計程車：前往連住飯店</div>
+      <div class="jp-card-zh">麻煩請載我們到旭橋站旁的「Hotel Resol Trinity Naha」。</div>
+      <div class="jp-card-ja">旭橋駅の近くにある「ホテルリソルトリニティ那覇」（那覇市旭町7）までお願いします。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🚕 計程車：前往 PARCO CITY</div>
+      <div class="jp-card-zh">麻煩請載我們到浦添西海岸「PARCO CITY」。</div>
+      <div class="jp-card-ja">サンエー浦添西海岸 PARCO CITY（パルコシティ）までお願いします。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🍽️ Day 1 晚餐報到：首里茶房 美里うどぅん</div>
+      <div class="jp-card-zh">我們有預約 17:30 的 2 位包廂，預約人是「楊玲萍」，預約編號 PL796462937365465。</div>
+      <div class="jp-card-ja">17時30分から2名（個室）で予約している「楊 玲萍（ヤン）」です。予約番号は PL796462937365465 です。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🥩 Day 2 晚餐報到＋索取裝外套塑膠袋</div>
+      <div class="jp-card-zh">我們有預約 20:00 的 2 位（編號 PL79646459360619f）。請問有中文菜單和裝外套防煙的塑膠袋嗎？</div>
+      <div class="jp-card-ja">20時から2名で予約している「楊 玲萍」です（番号：PL79646459360619f）。中国語メニューと、上着を入れるビニール袋はありますか？</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">⛽ Day 2 還車前加油站專用</div>
+      <div class="jp-card-zh">請幫我「Regular（レギュラー）加滿油」，並請給我收據（還車確認用）。</div>
+      <div class="jp-card-ja">レギュラー満タンでお願いします。レンタカー返却用なので、レシート（領収書）をください。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Fullscreen Finger Card Modal -->
+<div id="card-modal" class="modal" onclick="closeCard()">
+  <div class="modal-zh" id="modal-zh-text"></div>
+  <div class="modal-ja" id="modal-ja-text"></div>
+  <button class="modal-close" onclick="closeCard()">關閉放大視窗</button>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('itinerary', this)"><span class="ico">🗓️</span>行程總覽</button>
+  <button class="nav-btn" onclick="switchTab('vouchers', this)"><span class="ico">🎟️</span>預約憑證</button>
+  <button class="nav-btn" onclick="switchTab('checklist', this)"><span class="ico">✅</span>行前清單</button>
+  <button class="nav-btn" onclick="switchTab('tax', this)"><span class="ico">🧾</span>退稅攻略</button>
+  <button class="nav-btn" onclick="switchTab('budget', this)"><span class="ico">💴</span>匯率記帳</button>
+  <button class="nav-btn" onclick="switchTab('cards', this)"><span class="ico">🗣️</span>日文手指卡</button>
+</nav>
+
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // Tab Switching
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Day Switching
+  function switchDay(dayNum, btn) {
+    document.querySelectorAll('.day-content').forEach(d => d.style.display = 'none');
+    document.getElementById('day-' + dayNum).style.display = 'block';
+    document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Stop Completion Persistence
+  function toggleStop(cardId, checkbox) {
+    const card = document.getElementById(cardId);
+    if (checkbox.checked) {
+      card.classList.add('done');
+    } else {
+      card.classList.remove('done');
+    }
+    const saved = JSON.parse(localStorage.getItem('okinawa2026_stops') || '{}');
+    saved[cardId] = checkbox.checked;
+    localStorage.setItem('okinawa2026_stops', JSON.stringify(saved));
+  }
+
+  // Checklist Persistence
+  document.querySelectorAll('[data-chk]').forEach(input => {
+    const key = input.getAttribute('data-chk');
+    const saved = JSON.parse(localStorage.getItem('okinawa2026_chks') || '{}');
+    if (saved[key]) {
+      input.checked = true;
+      input.closest('.check-item').classList.add('checked');
+    }
+    input.addEventListener('change', () => {
+      input.closest('.check-item').classList.toggle('checked', input.checked);
+      const cur = JSON.parse(localStorage.getItem('okinawa2026_chks') || '{}');
+      cur[key] = input.checked;
+      localStorage.setItem('okinawa2026_chks', JSON.stringify(cur));
+    });
+  });
+
+  // Restore Stops on Load
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedStops = JSON.parse(localStorage.getItem('okinawa2026_stops') || '{}');
+    Object.keys(savedStops).forEach(cardId => {
+      const card = document.getElementById(cardId);
+      if (card && savedStops[cardId]) {
+        card.classList.add('done');
+        const cb = card.querySelector('.stop-check');
+        if (cb) cb.checked = true;
+      }
+    });
+    renderExpenses();
+  });
+
+  // Copy Voucher Code (iFrame-safe fallback using execCommand)
+  function copyText(text, btn) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.innerText;
+      btn.innerText = '已複製 ✓';
+      btn.classList.add('copied');
+      showToast('已複製：' + text);
+      setTimeout(() => {
+        btn.innerText = orig;
+        btn.classList.remove('copied');
+      }, 1500);
+    } catch (e) {
+      showToast('請長按文字手動複製');
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Currency Converter
+  function convertFromJpy() {
+    const jpy = parseFloat(document.getElementById('jpy-input').value);
+    const rate = parseFloat(document.getElementById('rate-input').value) || 0.215;
+    document.getElementById('twd-input').value = isNaN(jpy) ? '' : Math.round(jpy * rate);
+  }
+  function convertFromTwd() {
+    const twd = parseFloat(document.getElementById('twd-input').value);
+    const rate = parseFloat(document.getElementById('rate-input').value) || 0.215;
+    document.getElementById('jpy-input').value = isNaN(twd) ? '' : Math.round(twd / rate);
+  }
+  function setJpy(val) {
+    document.getElementById('jpy-input').value = val;
+    convertFromJpy();
+  }
+
+  // Budget Tracker
+  const defaultExpenses = [
+    { id: 1, name: '行前已付固定項目（機票/住宿/門票/租車/巴士）', curr: 'TWD', amt: 40469, fixed: true }
+  ];
+  function getExpenses() {
+    const saved = localStorage.getItem('okinawa2026_expenses');
+    return saved ? JSON.parse(saved) : defaultExpenses;
+  }
+  function saveExpenses(list) {
+    localStorage.setItem('okinawa2026_expenses', JSON.stringify(list));
+    renderExpenses();
+  }
+  function addExpense() {
+    const name = document.getElementById('exp-name').value.trim();
+    const curr = document.getElementById('exp-curr').value;
+    const amt = parseFloat(document.getElementById('exp-amt').value);
+    if (!name || isNaN(amt) || amt <= 0) {
+      showToast('請輸入項目名稱與正確金額');
+      return;
+    }
+    const list = getExpenses();
+    list.push({ id: Date.now(), name, curr, amt, fixed: false });
+    saveExpenses(list);
+    document.getElementById('exp-name').value = '';
+    document.getElementById('exp-amt').value = '';
+    showToast('已新增消費紀錄');
+  }
+  function deleteExpense(id) {
+    const list = getExpenses().filter(item => item.id !== id);
+    saveExpenses(list);
+    showToast('已刪除紀錄');
+  }
+  function renderExpenses() {
+    const list = getExpenses();
+    const rate = parseFloat(document.getElementById('rate-input').value) || 0.215;
+    let totalTwd = 0;
+    const container = document.getElementById('expense-list');
+    container.innerHTML = '';
+    list.forEach(item => {
+      const twdVal = item.curr === 'JPY' ? Math.round(item.amt * rate) : Math.round(item.amt);
+      totalTwd += twdVal;
+      const div = document.createElement('div');
+      div.className = 'expense-item';
+      const labelAmt = item.curr === 'JPY' ? `¥${item.amt.toLocaleString()} (約 NT$${twdVal.toLocaleString()})` : `NT$ ${item.amt.toLocaleString()}`;
+      div.innerHTML = `
+        <div><b>${item.name}</b><br><span style="color:#64748b; font-size:0.78rem;">${labelAmt}</span></div>
+        <div>${item.fixed ? '<span style="font-size:0.72rem; color:#15803d; font-weight:700;">已付</span>' : `<button class="btn-del" onclick="deleteExpense(${item.id})">刪除</button>`}</div>
+      `;
+      container.appendChild(div);
+    });
+    document.getElementById('total-twd').innerText = 'NT$ ' + totalTwd.toLocaleString();
+    document.getElementById('per-person-twd').innerText = 'NT$ ' + Math.round(totalTwd / 2).toLocaleString();
+  }
+
+  // Finger Card Modal
+  function openCard(el) {
+    document.getElementById('modal-zh-text').innerText = el.querySelector('.jp-card-zh').innerText;
+    document.getElementById('modal-ja-text').innerText = el.querySelector('.jp-card-ja').innerText;
+    document.getElementById('card-modal').classList.add('open');
+  }
+  function closeCard() {
+    document.getElementById('card-modal').classList.remove('open');
+  }
+</script>
 </body>
 </html>
