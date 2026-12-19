@@ -27,19 +27,48 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
     header {
       background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 55%, var(--blue) 100%);
       color: #fff;
-      padding: 18px 16px 14px;
+      padding: 14px 14px 12px;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
     }
-    header h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
-    header p { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-text { min-width: 0; flex: 1; }
+    header h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; line-height: 1.3; }
+    header p { font-size: 0.72rem; opacity: 0.92; margin-top: 2px; line-height: 1.3; }
+    .btn-download {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-download:hover { background: rgba(255, 255, 255, 0.32); }
+    .btn-download:active { transform: scale(0.95); }
+
     .container { max-width: 680px; margin: 0 auto; padding: 14px; }
     .tab-panel { display: none; animation: fadeIn 0.2s ease; }
     .tab-panel.active { display: block; }
@@ -48,7 +77,7 @@
     /* Toast Notification */
     .toast {
       position: fixed;
-      top: 72px;
+      top: 76px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.95);
@@ -59,7 +88,8 @@
       font-weight: 700;
       z-index: 90;
       display: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      white-space: nowrap;
     }
     .toast.show { display: block; }
 
@@ -137,7 +167,7 @@
     .tag.booked { background: var(--green-light); color: var(--green); }
     .tag.tax { background: var(--gold-light); color: var(--gold); }
     .stop-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 5px;
@@ -425,8 +455,15 @@
 <div id="toast" class="toast">已複製</div>
 
 <header>
-  <h1>🎄 2026 沖繩聖誕 4天3夜母女自由行</h1>
-  <p>12/23(三) – 12/26(六) ｜ 華航早去午回 ｜ Hotel Resol Trinity Naha</p>
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>🎄 2026 沖繩聖誕 4天3夜母女自由行</h1>
+      <p>12/23(三) – 12/26(六) ｜ 華航早去午回 ｜ Hotel Resol Trinity Naha</p>
+    </div>
+    <button id="btn-download-offline" class="btn-download" onclick="downloadOfflineHtml()" title="下載完整離線網頁檔">
+      ⬇️ 下載離線 HTML 檔
+    </button>
+  </div>
 </header>
 
 <div class="container">
@@ -533,12 +570,34 @@
       <div class="transit"><div class="transit-pill">🚗 沿南部海岸線自駕｜<b>約 30 – 35 分鐘</b></div></div>
 
       <div class="stop-card" id="card-d2-3">
-        <div class="stop-top"><span class="time-badge">12:35 – 16:15</span><span class="tag tax">CUBE JCB 優惠／退稅</span></div>
-        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-3', this)">ASHIBINAA Outlet ＆ iias 沖繩豐崎</div>
-        <div class="stop-desc">享用商場全熟熱食午餐（沖繩料理、拉麵、牛排定食），餐後兩棟商場連著逛足 3 小時，戰利品直接放後車廂免提重物。</div>
-        <div class="stop-note tax-note">🧾 <b>退稅提醒：</b>Outlet 與 iias 採各店鋪獨立免稅結帳，未稅滿 ¥5,000 出示護照選「機場領現金」。</div>
+        <div class="stop-top"><span class="time-badge">12:35 – 14:15</span><span class="tag tax">CUBE JCB 優惠／退稅</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-3', this)">ASHIBINAA Outlet（午餐＋逛街）</div>
+        <div class="stop-desc">車停免費停車場。先享用全熟熱食午餐（沖繩料理、拉麵或定食），餐後逛 Outlet 品牌，第一批戰利品放後車廂。</div>
+        <div class="stop-note tax-note">🧾 <b>退稅提醒：</b>各專櫃獨立計算未稅滿 ¥5,000，出示護照正本選「機場領現金」。</div>
         <div class="card-actions">
           <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=沖繩平價精品購物城+ASHIBINAA">📍 ASHIBINAA</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚶‍♀️ 步行過馬路免移車｜<b>約 2 – 3 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d2-3b">
+        <div class="stop-top"><span class="time-badge">14:20 – 15:10</span><span class="tag tax">5%優惠券＋獨立退稅</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-3b', this)">SPORTS DEPO 豐崎店（スポーツデポ 豊崎店）</div>
+        <div class="stop-desc">就在 Outlet 正對面的大型運動用品店（營業至 21:00），特價鞋類與休閒服飾選擇多！逛完走回 Outlet 放好戰利品再出發。</div>
+        <div class="stop-note tax-note">🏷️ <b>折扣提醒：</b>結帳時出示 <b>5% 優惠券可疊加免稅</b>更划算（單筆未稅滿 ¥5,000 出示護照選「機場領現金」）。</div>
+        <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=SPORTS+DEPO+Toyosaki+スポーツデポ+豊崎店">📍 SPORTS DEPO 豐崎店</a>
+        </div>
+      </div>
+
+      <div class="transit"><div class="transit-pill">🚗 從 Outlet 停車場開車前往｜<b>約 3 – 5 分鐘</b></div></div>
+
+      <div class="stop-card" id="card-d2-3c">
+        <div class="stop-top"><span class="time-badge">15:15 – 16:15</span><span class="tag tax">獨立退稅</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d2-3c', this)">iias 沖繩豐崎（吹冷氣逛街・買點心）</div>
+        <div class="stop-desc">逛日系品牌、超市或買點心上車吃，視體力可彈性縮短為 30–40 分鐘。</div>
+        <div class="card-actions">
           <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=iias+沖繩豐崎">📍 iias 豐崎</a>
         </div>
       </div>
@@ -607,7 +666,7 @@
       <div class="stop-card" id="card-d3-3">
         <div class="stop-top"><span class="time-badge">12:30 – 15:35</span><span class="tag booked">KKday 觀光巴士</span></div>
         <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-3', this)">縣廳前發車 ➔ 波上宮 ➔ 殘波岬燈塔</div>
-        <div class="stop-desc">於「縣廳前 Blue Seal Palette 久茂地店前」出示 QR Code 上車。依序停靠波上宮（1小時）與殘波岬燈塔（35分鐘）。</div>
+        <div class="stop-desc">於「縣廳前 Blue Seal Palette 久茂地店前」出示 QR Code 上車。依序停靠波上宮（1 小時）與殘波岬燈塔（35 分鐘）。</div>
         <div class="card-actions">
           <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Blue+Seal+Palette+久茂地店">📍 集合點</a>
           <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=波上宮">📍 波上宮</a>
@@ -617,12 +676,12 @@
       <div class="transit"><div class="transit-pill">🚌 觀光巴士直達｜<b>約 35 分鐘</b></div></div>
 
       <div class="stop-card" id="card-d3-4">
-        <div class="stop-top"><span class="time-badge">16:10 – 18:40</span><span class="tag">停留 2.5 小時</span></div>
-        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-4', this)">美國村：海濱夕陽 ➔ 熱食晚餐 ➔ 聖誕樹點燈</div>
-        <div class="stop-desc">16:10–17:15 海濱步道看夕陽 ➔ 17:15 提早吃熱食（海景 WaGyu Café Kapuka、Kijimuna 歐姆蛋塔可飯或追風丸拉麵） ➔ 18:10 拍聖誕樹點燈並於 18:30 回車。</div>
+        <div class="stop-top"><span class="time-badge">16:10 – 18:40</span><span class="tag booked">17:00 已訂位・禁菸吧台</span></div>
+        <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d3-4', this)">美國村海濱夕陽 ➔ 晚餐：Ocean Boo! 北谷店</div>
+        <div class="stop-desc">16:10–16:50 海濱步道散步看夕陽 ➔ <b>17:00 準時報到</b>（編號 PL797161991427eb6，吧台禁菸席，現場單點阿古豬涮涮鍋＆爐端燒） ➔ 18:10 結帳拍聖誕樹點燈，18:30 回集合點。</div>
         <div class="card-actions">
+          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=炉端焼きとしゃぶしゃぶ+オーシャンBoo!+北谷店">📍 Ocean Boo! 北谷店</a>
           <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=美濱美國村">📍 美國村</a>
-          <a class="btn-map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Hokkaido+Ramen+Hayatemaru+Chatan">📍 追風丸拉麵</a>
         </div>
       </div>
 
@@ -643,7 +702,7 @@
       <div class="stop-card" id="card-d4-1">
         <div class="stop-top"><span class="time-badge">07:15 – 08:25</span><span class="tag booked">飯店自助早餐（2人）</span></div>
         <div class="stop-title"><input type="checkbox" class="stop-check" onchange="toggleStop('card-d4-1', this)">Hotel Resol Trinity Naha 1樓早餐 ➔ 退房</div>
-        <div class="stop-desc">07:15 至 1 樓餐廳享用熱騰騰飯店早餐（建議週五晚間回飯店時先向櫃檯加購，約 ¥1,800–¥2,200/人）；08:05 回房拿行李並<b>再次確認所有免稅品封袋完好未拆封</b>後退房。</div>
+        <div class="stop-desc">07:15 至 1 樓餐廳享用熱騰騰飯店早餐（建議週五晚間回飯店時先向櫃檯加購，約 ¥2,000–¥2,500/人）；08:05 回房拿行李並<b>再次確認所有免稅品封袋完好未拆封</b>後退房。</div>
       </div>
 
       <div class="transit"><div class="transit-pill">🚝 步行 4 分鐘至旭橋站 ➔ 單軌 5 站（<b>約 11 分鐘</b>・¥290）至那霸機場</div></div>
@@ -677,17 +736,14 @@
 
   <!-- TAB 2: VOUCHERS -->
   <section id="tab-vouchers" class="tab-panel">
-    <div class="section-title">🏨 住宿與交通核心資料</div>
+    <div class="section-title">🏨 住宿與通訊交通核心資料</div>
     <div class="info-card">
       <div class="voucher-row">
         <div>
           <div class="voucher-title">Hotel Resol Trinity Naha（連住 3 晚）</div>
-          <div class="voucher-meta">地址：〒900-0029 沖縄県那覇市旭町7（旭橋站步行 4 分鐘）<br>Visit Japan Web 填寫電話：<span class="code-box">098-863-9269</span></div>
+          <div class="voucher-meta">地址：〒900-0029 沖縄県那覇市旭町7（旭橋站步行 4 分鐘）<br>Visit Japan Web 郵遞區號：<span class="code-box">9000029</span> ｜ 電話：<span class="code-box">0988639269</span></div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-          <button class="btn-copy" onclick="copyText('098-863-9269', this)">複製電話</button>
-          <button class="btn-copy" style="background:#475569;" onclick="copyText('沖縄県那覇市旭町7', this)">複製地址</button>
-        </div>
+        <button class="btn-copy" onclick="copyText('0988639269', this)">複製電話</button>
       </div>
     </div>
 
@@ -697,6 +753,16 @@
           <div class="voucher-title">中華航空來回航班（2 人）</div>
           <div class="voucher-meta">去程：12/23(三) 10:50 抵達那霸<br>回程：12/26(六) 11:55 那霸起飛（全艙附熱食簡餐）</div>
         </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">日本原生 eSIM-KDDI（吃到飽不降速 4天 × 2張）</div>
+          <div class="voucher-meta">購買平台：ogo-trip.com（已付款 NT$ 684）｜ 出發當天於桃園機場連 Wi-Fi 再分別掃描 1/2、2/2 兩組 QR Code<br>訂單編號：<span class="code-box">OGO202612134ED51059</span></div>
+        </div>
+        <button class="btn-copy" onclick="copyText('OGO202612134ED51059', this)">複製編號</button>
       </div>
     </div>
 
@@ -758,15 +824,25 @@
         <button class="btn-copy" onclick="copyText('PL79646459360619f', this)">複製編號</button>
       </div>
     </div>
+
+    <div class="info-card">
+      <div class="voucher-row">
+        <div>
+          <div class="voucher-title">Day 3｜炉端焼きとしゃぶしゃぶ オーシャンBoo！北谷店</div>
+          <div class="voucher-meta">2026/12/25(五) 17:00 ｜ 2 名（カウンター禁菸席・僅訂位現場點餐）｜ 電話：050-5493-3912<br>預約編號：<span class="code-box">PL797161991427eb6</span></div>
+        </div>
+        <button class="btn-copy" onclick="copyText('PL797161991427eb6', this)">複製編號</button>
+      </div>
+    </div>
   </section>
 
   <!-- TAB 3: CHECKLIST -->
   <section id="tab-checklist" class="tab-panel">
     <div class="section-title">⏳ 出發前最後 3 項收尾代辦</div>
     <div class="info-card">
-      <label class="check-item"><input type="checkbox" data-chk="todo1"><span>購買日本 eSIM 上網卡（12/23–12/26 共 4 天方案 × 2 人份，出發當天於機場掃碼安裝）</span></label>
-      <label class="check-item"><input type="checkbox" data-chk="todo2"><span>投保旅遊平安險＋班機延誤不便險（12/23–12/26 × 2 人份）</span></label>
-      <label class="check-item"><input type="checkbox" data-chk="todo3"><span>出發前 1–2 週填寫 Visit Japan Web（飯店電話填 0988639269）並截圖保存 QR Code</span></label>
+      <label class="check-item checked"><input type="checkbox" data-chk="todo1" checked><span><b>【已完成購買】</b>日本原生 KDDI 4天不降速 eSIM × 2 張（訂單 OGO202612134ED51059，<b>12/23 桃園機場登機前再掃描安裝</b>）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="todo2"><span>投保旅遊平安險：<b>台灣端</b>買「旺旺友聯晶鑽型（500萬）」＋<b>入境日本後</b>透過 VJW 加保「東京海上日動訪日醫療險」（2人份）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="todo3"><span>填寫 Visit Japan Web（郵遞區號 <b>9000029</b>、町名番地 <b>旭町7</b>、飯店 <b>Hotel Resol Trinity Naha</b>、電話 <b>0988639269</b>）並截圖 QR Code</span></label>
     </div>
 
     <div class="section-title">🪪 自駕三寶＆退稅必備證件（缺一不可）</div>
@@ -774,7 +850,7 @@
       <label class="check-item"><input type="checkbox" data-chk="doc1"><span><b>中華民國護照正本（2 本）：</b>日本實體門市辦理退稅「必須出示實體護照正本」，影本與照片無效！</span></label>
       <label class="check-item"><input type="checkbox" data-chk="doc2"><span><b>台灣汽車駕照正本：</b>12/24 早上 ORIX 取車必備</span></label>
       <label class="check-item"><input type="checkbox" data-chk="doc3"><span><b>監理站駕照日文譯本：</b>與台灣駕照正本放在一起</span></label>
-      <label class="check-item"><input type="checkbox" data-chk="doc4"><span><b>日幣現金約 ¥58,000（台幣 1.2 萬）：</b>多換 15–20 張 ¥1,000 小鈔（含市場、計程車、樂園差價與週六飯店早餐 2 人份預備金）</span></label>
+      <label class="check-item"><input type="checkbox" data-chk="doc4"><span><b>已換日幣現金 ¥60,000（約台幣 1.29 萬）：</b>多備 ¥1,000 小鈔（含市場、計程車、樂園差價與週六飯店早餐 ¥5,000 預備金）</span></label>
       <label class="check-item"><input type="checkbox" data-chk="doc5"><span><b>主力信用卡：</b>台新 Richart（切換玩旅刷）＋ 國泰 CUBE（JCB 卡登錄沖繩商場活動）</span></label>
     </div>
 
@@ -825,8 +901,8 @@
     </div>
 
     <div class="info-card">
-      <div class="voucher-title">2. ASHIBINAA Outlet ＆ iias 沖繩豐崎（Day 2 下午）</div>
-      <div class="voucher-meta">• 兩館皆採「各專櫃獨立免稅結帳」，結帳時直接拿護照給櫃檯人員辦理並選機場領現金。</div>
+      <div class="voucher-title">2. ASHIBINAA Outlet ＆ SPORTS DEPO 豐崎店 ＆ iias 沖繩豐崎（Day 2 下午）</div>
+      <div class="voucher-meta">• 三館皆採「各專櫃獨立免稅結帳」，未稅滿 ¥5,000 出示護照選機場領現金。<br>• <b>SPORTS DEPO 豐崎店</b>結帳時可疊加 <b>5% 優惠券＋免稅</b>，免稅品離境前保持未拆封。</div>
     </div>
 
     <div class="info-card">
@@ -867,21 +943,21 @@
         <button class="chip" onclick="setJpy(1000)">¥1,000</button>
         <button class="chip" onclick="setJpy(5500)">¥5,500 (退稅門檻)</button>
         <button class="chip" onclick="setJpy(10000)">¥10,000</button>
-        <button class="chip" onclick="setJpy(30000)">¥30,000</button>
+        <button class="chip" onclick="setJpy(60000)">¥60,000 (已換現金)</button>
       </div>
     </div>
 
     <div class="section-title">📒 母女旅行記帳本（自動兩人均分）</div>
     <div class="summary-banner">
-      <div><span>總花費預估 (TWD)</span><strong id="total-twd">NT$ 40,469</strong></div>
-      <div><span>平均每人分攤 (÷2)</span><strong id="per-person-twd">NT$ 20,235</strong></div>
+      <div><span>總花費預估 (TWD)</span><strong id="total-twd">NT$ 41,153</strong></div>
+      <div><span>平均每人分攤 (÷2)</span><strong id="per-person-twd">NT$ 20,577</strong></div>
     </div>
 
     <div class="info-card">
       <div class="grid-2" style="margin-bottom:8px;">
         <div class="input-group">
           <label>消費項目名稱</label>
-          <input type="text" id="exp-name" placeholder="例：燒肉晚餐、飯店早餐">
+          <input type="text" id="exp-name" placeholder="例：燒肉晚餐、唐吉訶德">
         </div>
         <div class="input-group">
           <label>幣別</label>
@@ -948,6 +1024,13 @@
     </div>
 
     <div class="jp-card" onclick="openCard(this)">
+      <div class="jp-card-tag">🍲 Day 3 晚餐報到：Ocean Boo! 北谷店（17:00）</div>
+      <div class="jp-card-zh">我們有預約 17:00 的 2 位禁菸吧台席，預約人是「楊玲萍」，預約編號 PL797161991427eb6（僅訂位現場點餐）。</div>
+      <div class="jp-card-ja">17時から2名（カウンター禁煙席・席のみ）で予約している「楊 玲萍」です。予約番号は PL797161991427eb6 です。</div>
+      <div class="jp-hint">👆 點擊全螢幕放大出示</div>
+    </div>
+
+    <div class="jp-card" onclick="openCard(this)">
       <div class="jp-card-tag">⛽ Day 2 還車前加油站專用</div>
       <div class="jp-card-zh">請幫我「Regular（レギュラー）加滿油」，並請給我收據（還車確認用）。</div>
       <div class="jp-card-ja">レギュラー満タンでお願いします。レンタカー返却用なので、レシート（領収書）をください。</div>
@@ -977,9 +1060,32 @@
 <script>
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.innerText = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1800);
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // One-click Download Offline HTML File
+  function downloadOfflineHtml() {
+    try {
+      const clone = document.documentElement.cloneNode(true);
+      const toastEl = clone.querySelector('#toast');
+      if (toastEl) toastEl.classList.remove('show');
+      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'okinawa_christmas_2026_guide.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已下載 okinawa_christmas_2026_guide.html！');
+    } catch (e) {
+      showToast('請點擊瀏覽器下載或另存新檔');
+    }
   }
 
   // Tab Switching
@@ -1016,8 +1122,10 @@
   document.querySelectorAll('[data-chk]').forEach(input => {
     const key = input.getAttribute('data-chk');
     const saved = JSON.parse(localStorage.getItem('okinawa2026_chks') || '{}');
-    if (saved[key]) {
-      input.checked = true;
+    if (saved[key] !== undefined) {
+      input.checked = saved[key];
+      input.closest('.check-item').classList.toggle('checked', input.checked);
+    } else if (input.checked) {
       input.closest('.check-item').classList.add('checked');
     }
     input.addEventListener('change', () => {
@@ -1042,7 +1150,7 @@
     renderExpenses();
   });
 
-  // Copy Voucher Code (iFrame-safe fallback using execCommand)
+  // Copy Voucher Code (iFrame-safe using execCommand)
   function copyText(text, btn) {
     const textarea = document.createElement('textarea');
     textarea.value = text;
@@ -1084,14 +1192,15 @@
 
   // Budget Tracker
   const defaultExpenses = [
-    { id: 1, name: '行前已付固定項目（機票/住宿/門票/租車/巴士）', curr: 'TWD', amt: 40469, fixed: true }
+    { id: 1, name: '行前已付固定項目（機票/住宿/門票/租車/巴士）', curr: 'TWD', amt: 40469, fixed: true },
+    { id: 2, name: '日本原生 KDDI 4天不降速 eSIM（2張・ogo-trip）', curr: 'TWD', amt: 684, fixed: true }
   ];
   function getExpenses() {
-    const saved = localStorage.getItem('okinawa2026_expenses');
+    const saved = localStorage.getItem('okinawa2026_expenses_v2');
     return saved ? JSON.parse(saved) : defaultExpenses;
   }
   function saveExpenses(list) {
-    localStorage.setItem('okinawa2026_expenses', JSON.stringify(list));
+    localStorage.setItem('okinawa2026_expenses_v2', JSON.stringify(list));
     renderExpenses();
   }
   function addExpense() {
